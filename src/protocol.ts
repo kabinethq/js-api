@@ -755,7 +755,14 @@ export interface ProtocolMismatch {
 export interface FormProps {
   label: string;
   required?: true;
+  /**
+   * Deprecated since 1.2, to go in 2.0: `editable: false` says it. A server of 1.0–1.1 sends it, so a client still reads it.
+   */
   readonly?: true;
+  /**
+   * Absent: writable. `false`: read-only for this user, who sees it; their input is ignored. `"create"`: writable on create, read-only on a saved record, whose update ignores its input. Since 1.2.
+   */
+  editable?: false | "create";
   default?: Scalar;
   visible_when?: Expr;
   /**
@@ -777,6 +784,7 @@ export interface TextInput {
   key: FieldKey;
   component: "TextInput";
   props: FormProps & {
+    minLength?: number;
     maxLength?: number;
   };
 }
