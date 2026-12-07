@@ -24,7 +24,7 @@
     "prepack": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
-    "@kabinet/protocol": "workspace:^",
+    "@kabinet/protocol": "^1.0.0",
     "json-schema-to-typescript": "16.0.0",
     "typescript": "6.0.3"
   },
