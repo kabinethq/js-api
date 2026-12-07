@@ -175,6 +175,8 @@ export type Expr =
 export type FormField =
   | TextInput
   | MarkdownEditor
+  | RichEditor
+  | CodeEditor
   | NumberInput
   | DatePicker
   | DateTimePicker
@@ -771,6 +773,36 @@ export interface MarkdownEditor {
   };
 }
 /**
+ * Formatted text; the value is HTML. The server keeps only the editor's markup: p, br, strong, em, u, s, code, pre, blockquote, h2, h3, ul, ol, li, hr, and a with an http, https or mailto href. Anything else is removed on save and when sent.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "RichEditor".
+ */
+export interface RichEditor {
+  key: FieldKey;
+  component: "RichEditor";
+  props: FormProps & {
+    maxLength?: number;
+  };
+}
+/**
+ * Source code or other plain text kept exactly as typed, shown in a monospace font.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CodeEditor".
+ */
+export interface CodeEditor {
+  key: FieldKey;
+  component: "CodeEditor";
+  props: FormProps & {
+    maxLength?: number;
+    /**
+     * What the code is written in, such as json, sql or html: a hint for highlighting only.
+     */
+    language?: string;
+  };
+}
+/**
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "NumberInput".
  */
@@ -1084,7 +1116,7 @@ export interface SelectFilter {
   };
 }
 /**
- * `filter[key][min]` / `filter[key][max]`.
+ * `filter[key][min]` / `filter[key][max]`: whole numbers, or with `decimal` numbers such as `9.99` too.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RangeFilter".
@@ -1092,7 +1124,9 @@ export interface SelectFilter {
 export interface RangeFilter {
   key: FieldKey;
   component: "RangeFilter";
-  props: FilterProps;
+  props: FilterProps & {
+    decimal?: true;
+  };
 }
 /**
  * `filter[key][from]` (inclusive) / `filter[key][before]` (exclusive), either may be left out: days (`Day`), or with `time` moments (`Moment`). The client turns the days a user picks into the moments they begin in the user's time zone, so `from=2026-12-01&before=2026-12-08` is the first week of December.
