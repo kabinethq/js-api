@@ -236,7 +236,7 @@ export const api = {
     if (query.value != null) params.set('value', query.value)
     if (query.page != null && query.page > 1) params.set('page', String(query.page))
     for (const [key, value] of Object.entries(query.depends ?? {})) if (value != null && value !== '') params.set(`depends[${key}]`, String(value))
-    return request<{ data: Option[]; more?: true }>('GET', `${url}?${params}`)
+    return request<{ data: Option[]; more?: true }>('GET', `${url}${url.includes('?') ? '&' : '?'}${params}`)
   },
   /** Where a record's many-to-many `relation` offers records to link (`api.options` reads it). */
   relationOptionsUrl: (resource: string, id: Key, relation: string) =>

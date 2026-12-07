@@ -28,12 +28,12 @@ export type RecordActionResult = RecordAfterAction | RecordGone;
  */
 export type RecordAfterAction = RecordFields & RecordAfterAction1;
 /**
- * A record's value: a Scalar, a CheckboxList's ticked values, or a Repeater's Rows.
+ * A record's value: a Scalar, a CheckboxList's ticked values, a Repeater's Rows, or a MorphToSelect's type and key.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FieldValue".
  */
-export type FieldValue = Scalar | Ticked | Rows;
+export type FieldValue = Scalar | Ticked | Rows | Morphed;
 /**
  * A single value: records are flat, a relation's column comes as its own `relation.column` key.
  *
@@ -182,6 +182,7 @@ export type FormField =
   | DateTimePicker
   | Select
   | RelationshipSelect
+  | MorphToSelect
   | Toggle
   | CheckboxList
   | Password
@@ -353,6 +354,16 @@ export interface RecordFields {
  */
 export interface Values {
   [k: string]: FieldValue;
+}
+/**
+ * A MorphToSelect's value: the record's type (a resource's name) and its key. Null when it names none.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Morphed".
+ */
+export interface Morphed {
+  type: string;
+  key: Key;
 }
 /**
  * Text the server made for a column or entry (`display`), by its key: shown instead of the value. The value itself stays, for sorting, summaries and custom components. Absent when there is none.
@@ -870,6 +881,33 @@ export interface RelationshipSelect {
   props: FormProps & {
     optionsUrl: string;
     multiple?: true;
+  };
+}
+/**
+ * A record of one of several resources (a morph-to relationship): a type from `types`, then that type's record, whose options come from the type's `optionsUrl` as a RelationshipSelect's do. The value is `Morphed`, or null.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "MorphToSelect".
+ */
+export interface MorphToSelect {
+  key: FieldKey;
+  component: "MorphToSelect";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    types: [
+      {
+        value: string;
+        label: string;
+        optionsUrl: string;
+      },
+      ...{
+        value: string;
+        label: string;
+        optionsUrl: string;
+      }[]
+    ];
   };
 }
 /**
