@@ -516,6 +516,10 @@ export interface Bootstrap {
   notifications: NotificationsConfig;
   theme?: Theme;
   timezone?: TimeZone;
+  /**
+   * The language the backend writes its text in (labels, messages), as a BCP 47 tag (`uk`, `en-US`). The panel shows its own text in it, from a language pack when it has one, English otherwise. Absent: the browser's language.
+   */
+  locale?: string;
 }
 /**
  * A resource or page the user may open, in registration order. The menu itself is `menu`.
