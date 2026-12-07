@@ -1577,13 +1577,17 @@ export interface Summaries {
   };
 }
 /**
- * `GET /kabinet/resources/{r}/fields/{field}/options?search&value&depends[...]`, or a many-to-many relation's records to attach, `GET /kabinet/resources/{r}/records/{id}/relations/{relation}/options?search&value`: related records' keys and titles.
+ * `GET /kabinet/resources/{r}/fields/{field}/options?search&value&page&depends[...]`, or a many-to-many relation's records to attach, `GET /kabinet/resources/{r}/records/{id}/relations/{relation}/options?search&value&page`: related records' keys and titles, 50 a page. `page` counts from 1; one that isn't a page number is 1, one past the last has no options.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "OptionList".
  */
 export interface OptionList {
   data: Choice[];
+  /**
+   * A next page has more options. Absent on the last page and for `value`.
+   */
+  more?: true;
 }
 /**
  * `POST /kabinet/resources/{r}/records/{id}/relations/{relation}/attach` and `…/detach`: the related records to link or unlink, by key. `204`; a key the user may not see is a 422 on `ids.N`. A record already linked stays linked once; detaching leaves the record itself.

@@ -227,12 +227,16 @@ export const api = {
     request<Record>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/restore`).then(touch(resource)),
   /** A field's options from the server (`optionsUrl` in its schema): matching `search`, or the one with `value`,
    * narrowed by the values of the fields it depends on (`depends[category_id]=1`; a blank one isn't sent). */
-  options: async (url: string, query: { search?: string; value?: Key; depends?: Depends }) => {
+  options: async (url: string, query: { search?: string; value?: Key; depends?: Depends }) =>
+    (await api.optionPage(url, query)).data,
+  /** Page `page` (from 1, 50 a page) of a field's options; `more` says a next page has more. */
+  optionPage: (url: string, query: { search?: string; value?: Key; depends?: Depends; page?: number }) => {
     const params = new URLSearchParams()
     if (query.search) params.set('search', query.search)
     if (query.value != null) params.set('value', query.value)
+    if (query.page != null && query.page > 1) params.set('page', String(query.page))
     for (const [key, value] of Object.entries(query.depends ?? {})) if (value != null && value !== '') params.set(`depends[${key}]`, String(value))
-    return (await request<{ data: Option[] }>('GET', `${url}?${params}`)).data
+    return request<{ data: Option[]; more?: true }>('GET', `${url}?${params}`)
   },
   /** Where a record's many-to-many `relation` offers records to link (`api.options` reads it). */
   relationOptionsUrl: (resource: string, id: Key, relation: string) =>
