@@ -1,0 +1,37 @@
+{
+  "name": "@kabinet/api",
+  "version": "0.1.0",
+  "description": "The kabinet protocol's HTTP client and types, without a UI framework.",
+  "license": "MIT",
+  "homepage": "https://kabinethq.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kabinethq/js-api.git"
+  },
+  "keywords": [
+    "admin",
+    "panel",
+    "back-office",
+    "kabinet"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "protocol": "node scripts/protocol.mjs",
+    "build": "node scripts/protocol.mjs && tsc --noEmit"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "16.0.0",
+    "typescript": "6.0.3"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
