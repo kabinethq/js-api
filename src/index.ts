@@ -5,7 +5,7 @@ import type {
   Effect as ActionEffect, Entry, Errors, Failure, FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem,
   MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification, NotificationsConfig, Option, PageSchema, PusherRealtime, Record,
   ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup, Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
-} from './protocol'
+} from './protocol.js'
 
 export type {
   Abilities, Accepted, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, Entry, Errors, Failure,
@@ -292,4 +292,4 @@ export interface RealtimeTransport<T extends Realtime = Realtime> {
 }
 
 // All of the protocol's types, e.g. `Protocol.Record` (a namespace: some names, like `Select`, are also components').
-export type * as Protocol from './protocol'
+export type * as Protocol from './protocol.js'
