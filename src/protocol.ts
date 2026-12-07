@@ -1379,7 +1379,7 @@ export interface TabsBlock {
   ];
 }
 /**
- * A resource's list. `id`: the block's name, for a detail's `master` (a named table's rows select instead of opening). `master`: the key of the row selected in table `block` goes into `filter[filter]`. `filters`: fixed `filter[...]` values, never shown. `actions`: the actions it offers (all of the resource's when absent). `record_filter`: a relation manager's filter, which gets the page record's key. `form_mode`: how a record opened from it shows (its view, its form, + New), over the resource's own: a list opening pages, its relation manager drawers.
+ * A resource's list. `id`: the block's name, for a detail's `master` (a named table's rows select instead of opening). `master`: the key of the row selected in table `block` goes into `filter[filter]`. `filters`: fixed `filter[...]` values, never shown. `actions`: the actions it offers (all of the resource's when absent). `record_filter`: a relation manager's filter, which gets the page record's key. `relation`: a relation manager by the page record's relation: its rows are the record's related records (`via`), and "+ New" makes one of them. `form_mode`: how a record opened from it shows (its view, its form, + New), over the resource's own: a list opening pages, its relation manager drawers.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "TableBlock".
@@ -1397,6 +1397,14 @@ export interface TableBlock {
   };
   actions?: string[];
   record_filter?: string;
+  /**
+   * The page record's relation the table lists. `kind`: `has_many` (morph-many too) owns its records, and a new one gets the record's key in `foreign_key` (absent for a morph); `many_to_many` links existing records: attach and detach, for a user who may update the page record.
+   */
+  relation?: {
+    name: string;
+    kind: "has_many" | "many_to_many";
+    foreign_key?: string;
+  };
   form_mode?: FormMode;
 }
 /**
@@ -1514,13 +1522,25 @@ export interface Summaries {
   };
 }
 /**
- * `GET /kabinet/resources/{r}/fields/{field}/options?search&value&depends[...]`: related records' keys and titles.
+ * `GET /kabinet/resources/{r}/fields/{field}/options?search&value&depends[...]`, or a many-to-many relation's records to attach, `GET /kabinet/resources/{r}/records/{id}/relations/{relation}/options?search&value`: related records' keys and titles.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "OptionList".
  */
 export interface OptionList {
   data: Choice[];
+}
+/**
+ * `POST /kabinet/resources/{r}/records/{id}/relations/{relation}/attach` and `…/detach`: the related records to link or unlink, by key. `204`; a key the user may not see is a 422 on `ids.N`. A record already linked stays linked once; detaching leaves the record itself.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "LinkInput".
+ */
+export interface LinkInput {
+  /**
+   * @minItems 1
+   */
+  ids: [Key, ...Key[]];
 }
 /**
  * `GET /kabinet/search?q`: up to 5 records per resource the user may list, found by that resource's own search; groups in menu order, empty ones left out.

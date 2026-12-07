@@ -234,6 +234,15 @@ export const api = {
     for (const [key, value] of Object.entries(query.depends ?? {})) if (value != null && value !== '') params.set(`depends[${key}]`, String(value))
     return (await request<{ data: Option[] }>('GET', `${url}?${params}`)).data
   },
+  /** Where a record's many-to-many `relation` offers records to link (`api.options` reads it). */
+  relationOptionsUrl: (resource: string, id: Key, relation: string) =>
+    `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/options`,
+  /** Links records of resource `related` to the record in its many-to-many `relation`; one linked already stays so. */
+  attach: (resource: string, id: Key, relation: string, related: string, ids: Key[]) =>
+    request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/attach`, { ids }).then(touch(related)),
+  /** Unlinks them; the records themselves stay. */
+  detach: (resource: string, id: Key, relation: string, related: string, ids: Key[]) =>
+    request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/detach`, { ids }).then(touch(related)),
   /** Runs a record action on the record at its `version`; resolves to what to do next, if anything. The answer is
    * the changed record (with `effect`), or `{ effect: deleted }` when the action removed it. */
   recordAction: (resource: string, record: Record, action: string, values: Values) =>
