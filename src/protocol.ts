@@ -49,7 +49,7 @@ export type Scalar = string | number | boolean | null;
  */
 export type Ticked = string[];
 /**
- * A Repeater's value: its rows in order, each a flat object of its fields' values. Empty when it has none, never null.
+ * A Repeater's or a Builder's value: its rows in order, each a flat object of its fields' values (a Builder's row also has its block's `type`). Empty when it has none, never null.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Rows".
@@ -189,6 +189,7 @@ export type FormField =
   | FileUpload
   | ImageUpload
   | Repeater
+  | Builder
   | CustomField;
 /**
  * A field of a Repeater's row: a plain value, without options from the server, files, rows of its own, or form rules (`visible_when`, `depends_on`, `sync_on`).
@@ -1003,6 +1004,38 @@ export interface CustomField {
 }
 export interface RowField1 {
   props?: {};
+}
+/**
+ * A list of rows of several kinds (`blocks`): a row's `type` names its block, its other keys are that block's `fields`. Its value is `Rows`; errors are keyed as a Repeater's (`content.0.text`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Builder".
+ */
+export interface Builder {
+  key: FieldKey;
+  component: "Builder";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    blocks: [BuilderBlock, ...BuilderBlock[]];
+    minItems?: number;
+    maxItems?: number;
+  };
+}
+/**
+ * One kind of a Builder's rows: `name` is the row's `type`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "BuilderBlock".
+ */
+export interface BuilderBlock {
+  name: string;
+  label: string;
+  /**
+   * @minItems 1
+   */
+  fields: [RowField, ...RowField[]];
 }
 /**
  * `filter`: the filter shown in this column's header. `edit`: the form field a cell changes, with the fields that depend on it (`depends_on`, `visible_when`, `sync_on`); shown to a user who may update the record and change that field.
