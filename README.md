@@ -29,5 +29,6 @@ const totals = await api.request<{ sum: number }>('GET', '/pages/reports/totals'
 One client per page: the base and the listeners are module state, so the app and the panel must resolve one copy
 of the package (a pnpm workspace does).
 
-Source export like `@kabinet/vue`; it needs only `fetch`, `FormData`, `XMLHttpRequest` (upload progress) and
-`document.cookie` (CSRF). `"private": true`: not published.
+Ships a build (`dist/`: ES modules and `.d.ts`), so plain Node and any bundler can import it; the types are
+generated from [`@kabinet/protocol`](https://www.npmjs.com/package/@kabinet/protocol). At runtime it needs only
+`fetch`, `FormData`, `XMLHttpRequest` (upload progress) and `document.cookie` (CSRF).
