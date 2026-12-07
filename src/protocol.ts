@@ -1828,6 +1828,14 @@ export interface TableSchema {
    */
   per_page_options?: [number, ...number[]];
   /**
+   * The order the server lists in when the query has no `sort`, in `sort` notation (`-id`: by `id`, descending). The UI shows it as the current sort. Since 1.3.
+   */
+  default_sort?: string;
+  /**
+   * A column that already shows the record's key, so the UI drops its own key column. Since 1.3.
+   */
+  key_column?: string;
+  /**
    * Seconds between refetches of the list while it is on screen.
    */
   refresh?: number;
