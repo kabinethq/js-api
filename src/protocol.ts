@@ -817,7 +817,7 @@ export interface Select {
   };
 }
 /**
- * Options come from `optionsUrl` (`?search`, `?value`, `?depends[...]`).
+ * Options come from `optionsUrl` (`?search`, `?value`, `?depends[...]`). The value is one key, or with `multiple` a list of keys: the records a many-to-many relationship links, saved by linking.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RelationshipSelect".
@@ -827,6 +827,7 @@ export interface RelationshipSelect {
   component: "RelationshipSelect";
   props: FormProps & {
     optionsUrl: string;
+    multiple?: true;
   };
 }
 /**
