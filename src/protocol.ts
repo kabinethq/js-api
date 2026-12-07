@@ -96,6 +96,13 @@ export type ProtocolVersion = string;
  */
 export type MenuEntry = MenuResourceLink | MenuPageLink | MenuUrlLink | MenuGroup;
 /**
+ * An IANA time zone (`Europe/Kyiv`, `UTC`) moments are shown and entered in: a field's `props.timezone`, else the bootstrap's (the panel's), else the user's own. The wire value stays a `Moment` in UTC.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "TimeZone".
+ */
+export type TimeZone = string;
+/**
  * A moment: ISO 8601 in UTC with `Z`, any fraction of a second or none (`2026-12-03T10:15:30Z`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -169,6 +176,8 @@ export type FormField =
   | TextInput
   | MarkdownEditor
   | NumberInput
+  | DatePicker
+  | DateTimePicker
   | Select
   | RelationshipSelect
   | Toggle
@@ -185,21 +194,24 @@ export type FormField =
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RowField".
  */
-export type RowField = (TextInput | MarkdownEditor | NumberInput | Select | Toggle | CustomField) & RowField1;
+export type RowField = (
+  TextInput | MarkdownEditor | NumberInput | DatePicker | DateTimePicker | Select | Toggle | CustomField
+) &
+  RowField1;
 /**
  * A table column.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Column".
  */
-export type Column = TextColumn | NumberColumn | BadgeColumn | BooleanColumn | CustomColumn;
+export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | BooleanColumn | CustomColumn;
 /**
  * A table filter: `filter[key]=…` in the list query.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Filter".
  */
-export type Filter = BooleanFilter | SelectFilter | RangeFilter;
+export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter;
 /**
  * A read-only value of the view page, visible by the same rules as its field or column.
  *
@@ -207,14 +219,14 @@ export type Filter = BooleanFilter | SelectFilter | RangeFilter;
  * via the `definition` "Entry".
  */
 export type Entry =
-  TextEntry | NumberEntry | BadgeEntry | BooleanEntry | FileEntry | ImageEntry | TableEntry | CustomEntry;
+  TextEntry | NumberEntry | DateEntry | BadgeEntry | BooleanEntry | FileEntry | ImageEntry | TableEntry | CustomEntry;
 /**
  * An entry of a TableEntry's row: a plain value of the row, by its key.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RowEntry".
  */
-export type RowEntry = TextEntry | NumberEntry | BadgeEntry | BooleanEntry;
+export type RowEntry = TextEntry | NumberEntry | DateEntry | BadgeEntry | BooleanEntry;
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "MetricData".
@@ -503,6 +515,7 @@ export interface Bootstrap {
   menu: MenuEntry[];
   notifications: NotificationsConfig;
   theme?: Theme;
+  timezone?: TimeZone;
 }
 /**
  * A resource or page the user may open, in registration order. The menu itself is `menu`.
@@ -765,6 +778,30 @@ export interface NumberInput {
   };
 }
 /**
+ * A day: the value is a `Day` (`2026-12-07`), never shifted by a time zone.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DatePicker".
+ */
+export interface DatePicker {
+  key: FieldKey;
+  component: "DatePicker";
+  props: FormProps;
+}
+/**
+ * A moment: the value is a `Moment` in UTC; the client shows and takes it in the field's `timezone`, else the panel's, else the user's own.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateTimePicker".
+ */
+export interface DateTimePicker {
+  key: FieldKey;
+  component: "DateTimePicker";
+  props: FormProps & {
+    timezone?: TimeZone;
+  };
+}
+/**
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Select".
  */
@@ -963,6 +1000,21 @@ export interface NumberColumn {
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateColumn".
+ */
+export interface DateColumn {
+  key: FieldKey;
+  component: "DateColumn";
+  props: ColumnProps & {
+    /**
+     * The value is a moment (`Moment`), shown in the user's time zone; without it, a day (`Day`).
+     */
+    time?: true;
+    timezone?: TimeZone;
+  };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "BadgeColumn".
  */
 export interface BadgeColumn {
@@ -1038,6 +1090,23 @@ export interface RangeFilter {
   props: FilterProps;
 }
 /**
+ * `filter[key][from]` (inclusive) / `filter[key][before]` (exclusive), either may be left out: days (`Day`), or with `time` moments (`Moment`). The client turns the days a user picks into the moments they begin in the user's time zone, so `from=2026-12-01&before=2026-12-08` is the first week of December.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateRangeFilter".
+ */
+export interface DateRangeFilter {
+  key: FieldKey;
+  component: "DateRangeFilter";
+  props: FilterProps & {
+    /**
+     * The value is a moment (`Moment`), shown in the user's time zone; without it, a day (`Day`).
+     */
+    time?: true;
+    timezone?: TimeZone;
+  };
+}
+/**
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "TextEntry".
  */
@@ -1061,6 +1130,21 @@ export interface NumberEntry {
   key: FieldKey;
   component: "NumberEntry";
   props: EntryProps;
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateEntry".
+ */
+export interface DateEntry {
+  key: FieldKey;
+  component: "DateEntry";
+  props: EntryProps & {
+    /**
+     * The value is a moment (`Moment`), shown in the user's time zone; without it, a day (`Day`).
+     */
+    time?: true;
+    timezone?: TimeZone;
+  };
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
