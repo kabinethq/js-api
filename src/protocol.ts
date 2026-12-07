@@ -221,7 +221,16 @@ export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilte
  * via the `definition` "Entry".
  */
 export type Entry =
-  TextEntry | NumberEntry | DateEntry | BadgeEntry | BooleanEntry | FileEntry | ImageEntry | TableEntry | CustomEntry;
+  | TextEntry
+  | HtmlEntry
+  | NumberEntry
+  | DateEntry
+  | BadgeEntry
+  | BooleanEntry
+  | FileEntry
+  | ImageEntry
+  | TableEntry
+  | CustomEntry;
 /**
  * An entry of a TableEntry's row: a plain value of the row, by its key.
  *
@@ -1160,6 +1169,17 @@ export interface TextEntry {
  */
 export interface EntryProps {
   label: string;
+}
+/**
+ * Formatted text from HTML, such as a RichEditor's. The server sends only the RichEditor's markup; the client renders it apart from the page's styles.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "HtmlEntry".
+ */
+export interface HtmlEntry {
+  key: FieldKey;
+  component: "HtmlEntry";
+  props: EntryProps;
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
