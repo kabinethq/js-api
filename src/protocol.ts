@@ -96,12 +96,23 @@ export type ProtocolVersion = string;
  */
 export type MenuEntry = MenuResourceLink | MenuPageLink | MenuUrlLink | MenuGroup;
 /**
+ * How the panel's buttons show by default, its own (New, Edit, Save…) and actions': `icon`, `label` or `both`; absent, `both`. A button without an icon shows its label. Since 1.6.
+ */
+export type ButtonShow = "icon" | "label" | "both";
+/**
  * An IANA time zone (`Europe/Kyiv`, `UTC`) moments are shown and entered in: a field's `props.timezone`, else the bootstrap's (the panel's), else the user's own. The wire value stays a `Moment` in UTC.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "TimeZone".
  */
 export type TimeZone = string;
+/**
+ * How a button shows: its icon, its label, or both.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ButtonShow".
+ */
+export type ButtonShow1 = "icon" | "label" | "both";
 /**
  * A moment: ISO 8601 in UTC with `Z`, any fraction of a second or none (`2026-12-03T10:15:30Z`).
  *
@@ -272,6 +283,10 @@ export type Layout = Block[];
  * via the `definition` "Record".
  */
 export type Record = RecordFields;
+/**
+ * How a button shows: its icon, its label, or both.
+ */
+export type ButtonShow2 = "icon" | "label" | "both";
 
 export interface Protocol {}
 /**
@@ -538,6 +553,7 @@ export interface Bootstrap {
   menu: MenuEntry[];
   notifications: NotificationsConfig;
   theme?: Theme;
+  buttons?: ButtonShow;
   timezone?: TimeZone;
   /**
    * The language the backend writes its text in (labels, messages), as a BCP 47 tag (`uk`, `en-US`). The panel shows its own text in it, from a language pack when it has one, English otherwise. Absent: the browser's language.
@@ -759,6 +775,10 @@ export interface FormProps {
    */
   helper_text?: string;
   required?: true;
+  /**
+   * The field takes the form's whole width, not the narrower column the others share (a rich text editor). Since 1.6.
+   */
+  full_width?: true;
   /**
    * Deprecated since 1.2, to go in 2.0: `editable: false` says it. A server of 1.0–1.1 sends it, so a client still reads it.
    */
@@ -1149,6 +1169,12 @@ export interface NumberColumn {
      * @minItems 1
      */
     summaries?: ["sum" | "avg", ...("sum" | "avg")[]];
+    /**
+     * The footer's names for the summaries, by summary, instead of the client's own: a text, or false for the number alone (`33 695`, not `Sum 33 695`).
+     */
+    summary_labels?: {
+      [k: string]: string | false;
+    };
   };
 }
 /**
@@ -1203,6 +1229,18 @@ export interface CustomColumn {
  */
 export interface FilterProps {
   label: string;
+  /**
+   * Since 1.6. The value the filter starts with, as the client sends it: `filter[key]=default`, or a range's parts (`{ "min": "5" }`). The user may clear it, unless `required`.
+   */
+  default?:
+    | string
+    | {
+        [k: string]: string;
+      };
+  /**
+   * Since 1.6. The filter can't be cleared: without a value the server takes `default`, which it always has.
+   */
+  required?: true;
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -1854,6 +1892,10 @@ export interface TableSchema {
   columns: Column[];
   filters: Filter[];
   searchable: boolean;
+  /**
+   * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar. Absent: in the bar. Since 1.6.
+   */
+  filters_dropdown?: true;
   per_page: number;
   /**
    * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged.
@@ -1895,6 +1937,11 @@ export interface Action {
   group?: string;
   confirm?: string;
   destructive?: true;
+  /**
+   * An icon's name in the frontend's registry (Lucide's names for the built-in set), shown on its button. An unknown name shows no icon. Since 1.6.
+   */
+  icon?: string;
+  button?: ButtonShow2;
   queued?: true;
   /**
    * @minItems 1
