@@ -972,7 +972,7 @@ export interface CheckboxOption {
   group?: string;
 }
 /**
- * A new password: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
+ * A new password or another secret: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Password".
@@ -980,7 +980,16 @@ export interface CheckboxOption {
 export interface Password {
   key: FieldKey;
   component: "Password";
-  props: FormProps;
+  props: FormProps & {
+    /**
+     * The shortest it takes, when not 8. Since 1.5.
+     */
+    minLength?: number;
+    /**
+     * Edited in a textarea, its line breaks kept. Since 1.5.
+     */
+    multiline?: true;
+  };
 }
 /**
  * Sent as a multipart part named after the field.
