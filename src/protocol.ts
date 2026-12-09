@@ -754,6 +754,10 @@ export interface ProtocolMismatch {
  */
 export interface FormProps {
   label: string;
+  /**
+   * A hint shown under the field. Since 1.4.
+   */
+  helper_text?: string;
   required?: true;
   /**
    * Deprecated since 1.2, to go in 2.0: `editable: false` says it. A server of 1.0–1.1 sends it, so a client still reads it.
@@ -802,7 +806,7 @@ export interface MarkdownEditor {
   };
 }
 /**
- * Formatted text; the value is HTML. The server keeps only the editor's markup: p, br, strong, em, u, s, code, pre, blockquote, h2, h3, ul, ol, li, hr, and a with an http, https or mailto href. Anything else is removed on save and when sent.
+ * Formatted text; the value is HTML. The server keeps only the basic markup (protocol docs: BASIC): p, br, strong, em, u, s, code, pre, blockquote, h2, h3, ul, ol, li, hr, a with an http, https, mailto or relative href, and tables (table, caption, colgroup, col, thead, tbody, tfoot, tr, th, td, with colspan and rowspan on cells and span on columns); or the `markup` it names instead. Anything else is removed on save and when sent, unless `raw`.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RichEditor".
@@ -812,7 +816,22 @@ export interface RichEditor {
   component: "RichEditor";
   props: FormProps & {
     maxLength?: number;
+    markup?: Markup;
+    /**
+     * The server keeps the HTML as given, unsanitized: the app's choice, for trusted authors. Never with `markup`. Since 1.4.
+     */
+    raw?: true;
   };
+}
+/**
+ * The HTML the server keeps for a rich text field when it differs from the basic set: all of it, lowercase and sorted, as `elements` and the `attributes` kept on them. Never an element that runs, embeds or takes input (`script`, `style`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `button`, `link`, `meta`, `base`), an event handler (`on…`), `srcdoc`, `formaction` or `xlink:href`; URL attributes (`href`, `src`, `cite`) keep only http, https, mailto and relative URLs. Since 1.4.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Markup".
+ */
+export interface Markup {
+  elements: string[];
+  attributes: string[];
 }
 /**
  * Source code or other plain text kept exactly as typed, shown in a monospace font.
@@ -1250,7 +1269,7 @@ export interface EntryProps {
   label: string;
 }
 /**
- * Formatted text from HTML, such as a RichEditor's. The server sends only the RichEditor's markup; the client renders it apart from the page's styles.
+ * Formatted text from HTML, such as a RichEditor's. The server sends only the markup its RichEditor keeps (`markup`, else the basic set; as stored when `raw`); the client renders it apart from the page's styles.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "HtmlEntry".
@@ -1258,7 +1277,13 @@ export interface EntryProps {
 export interface HtmlEntry {
   key: FieldKey;
   component: "HtmlEntry";
-  props: EntryProps;
+  props: EntryProps & {
+    markup?: Markup;
+    /**
+     * The HTML is sent as stored, unsanitized. Never with `markup`. Since 1.4.
+     */
+    raw?: true;
+  };
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
