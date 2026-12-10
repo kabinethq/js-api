@@ -2,12 +2,12 @@
 /* eslint-disable */
 
 /**
- * What the client does after an action: say something, open a record, download a file, tell custom components, show a component in a dialog, or leave a record that is gone.
+ * What the client does after an action: say something, open a record, download a file, tell custom components, show a component in a dialog, go to a URL, or leave a record that is gone.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Effect".
  */
-export type Effect = MessageEffect | OpenEffect | DownloadEffect | EventEffect | ModalEffect;
+export type Effect = MessageEffect | OpenEffect | DownloadEffect | EventEffect | ModalEffect | UrlEffect;
 /**
  * A record key: an opaque string (an integer, a UUID…); only the backend knows what it means.
  *
@@ -339,6 +339,17 @@ export interface ModalEffect {
   title: string;
   component: string;
   props: {};
+}
+/**
+ * Since 1.7: the browser goes to `url`, an http(s) or same-site address, in a new tab when `new_tab`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "UrlEffect".
+ */
+export interface UrlEffect {
+  type: "url";
+  url: string;
+  new_tab?: true;
 }
 /**
  * What every record has: its key, its field values, `version`, `can`, and, when soft-deleted, `trashed`; `title` when the resource has a title attribute; a list row and the view page also `display` when the server formats a value.
@@ -1896,6 +1907,14 @@ export interface TableSchema {
    * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar. Absent: in the bar. Since 1.6.
    */
   filters_dropdown?: true;
+  /**
+   * Rows open only by their buttons, not a click: each row has these of View, Edit and Delete as icons (as its `can` allows too), and its actions in one menu. Absent: a click opens the row. Since 1.7.
+   */
+  actions_column?: ("view" | "edit" | "delete")[];
+  /**
+   * With `actions_column`: its View, Edit and Delete go in the row's menu, above its actions, instead of showing as icons. Since 1.7.
+   */
+  actions_menu?: true;
   per_page: number;
   /**
    * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged.
@@ -1942,6 +1961,12 @@ export interface Action {
    */
   icon?: string;
   button?: ButtonShow2;
+  /**
+   * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is. Since 1.7.
+   *
+   * @minItems 1
+   */
+  show_on?: ["table" | "view" | "edit", ...("table" | "view" | "edit")[]];
   queued?: true;
   /**
    * @minItems 1
