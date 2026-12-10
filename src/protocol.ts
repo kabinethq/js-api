@@ -135,7 +135,7 @@ export type Day = string;
  */
 export type NoContent = null;
 /**
- * A column of the model, or `relation.column` in a table or an infolist.
+ * A column of the model, or `relation.column`: a to-one related record's, in a table or an infolist; in a form (since 1.8), a has-one or morph-one related record's.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FieldKey".
@@ -226,7 +226,7 @@ export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | Bool
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Filter".
  */
-export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter;
+export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter | TextFilter;
 /**
  * A read-only value of the view page, visible by the same rules as its field or column.
  *
@@ -1309,6 +1309,17 @@ export interface DateRangeFilter {
     time?: true;
     timezone?: TimeZone;
   };
+}
+/**
+ * Since 1.8. `filter[key]=text`: free text the server matches its own way (an exact column by default).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "TextFilter".
+ */
+export interface TextFilter {
+  key: FieldKey;
+  component: "TextFilter";
+  props: FilterProps;
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
