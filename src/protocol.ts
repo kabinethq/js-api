@@ -270,6 +270,10 @@ export type Block =
  */
 export type FormMode = "page" | "modal" | "drawer";
 /**
+ * How the create / edit form opens; the resource decides, not the user.
+ */
+export type FormMode1 = "page" | "modal" | "drawer";
+/**
  * A tree of blocks; the server has dropped what this user may not see, and the containers left empty.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -287,6 +291,10 @@ export type Record = RecordFields;
  * How a button shows: its icon, its label, or both.
  */
 export type ButtonShow2 = "icon" | "label" | "both";
+/**
+ * How the create / edit form opens; the resource decides, not the user.
+ */
+export type FormMode2 = "page" | "modal" | "drawer";
 
 export interface Protocol {}
 /**
@@ -1634,6 +1642,7 @@ export interface TableBlock {
     foreign_key?: string;
   };
   form_mode?: FormMode;
+  view_mode?: FormMode1;
 }
 /**
  * The record's form: only on a resource's create / edit page.
@@ -1890,6 +1899,7 @@ export interface ResourceSchema {
   table: TableSchema;
   actions: Action[];
   form_mode: FormMode;
+  view_mode?: FormMode2;
   infolist?: Entry[];
   pages: ResourcePages;
   /**
