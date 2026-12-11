@@ -592,6 +592,10 @@ export interface Bootstrap {
     logo?: string;
   };
   buttons?: ButtonShow;
+  /**
+   * Since 1.14. How cards show their heading: absent, a title over the card's toolbar; `bar`, a strip across its top with the card's actions at its right.
+   */
+  headings?: "bar";
   timezone?: TimeZone;
   /**
    * The language the backend writes its text in (labels, messages), as a BCP 47 tag (`uk`, `en-US`). The panel shows its own text in it, from a language pack when it has one, English otherwise. Absent: the browser's language.
@@ -1665,6 +1669,10 @@ export interface TableBlock {
    */
   columns?: [string, ...string[]];
   /**
+   * Since 1.14. The card's heading: this text, or `false` for none. Absent: a relation manager's is its resource's label, unless a labelled section around it already names it; other tables have none.
+   */
+  heading?: string | false;
+  /**
    * How this table's records open, when not as the resource's `open`. Since 1.14 (was `form_mode`, `view_mode`).
    */
   open?: {
@@ -1765,6 +1773,10 @@ export interface Action {
      * The UI shows the actions of one group together, in a dropdown with this label.
      */
     group?: string;
+    /**
+     * Its button goes in the `⋯` menu where it shows (a card's header, a bulk bar), not out on its own.
+     */
+    menu?: true;
     /**
      * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is.
      *
