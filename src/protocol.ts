@@ -1183,6 +1183,10 @@ export interface ColumnProps {
    * The column's width as a CSS length; columns without one share what is left.
    */
   width?: string;
+  /**
+   * Since 1.14: the user may hide or show the column; `hidden`: it starts hidden.
+   */
+  toggleable?: "shown" | "hidden";
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
