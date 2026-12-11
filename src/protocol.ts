@@ -1116,6 +1116,10 @@ export interface Repeater {
     fields: [RowField, ...RowField[]];
     minItems?: number;
     maxItems?: number;
+    /**
+     * Since 1.11. A row's fields on one line, their labels once above the rows.
+     */
+    inline?: true;
   };
 }
 /**
@@ -1657,6 +1661,12 @@ export interface TableBlock {
   };
   form_mode?: FormMode;
   view_mode?: FormMode1;
+  /**
+   * Since 1.11. The table's columns this block shows, in this order; all of them when absent. A relation manager without it leaves out the columns that only name the page record (its foreign key, a morph's type and id).
+   *
+   * @minItems 1
+   */
+  columns?: [string, ...string[]];
 }
 /**
  * The record's form: only on a resource's create / edit page.
