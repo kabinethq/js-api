@@ -212,7 +212,7 @@ export const api = {
   records: (resource: string, query: URLSearchParams) => request<ListPage>('GET', `${base(resource)}/records?${query}`),
   record: (resource: string, id: Key) => request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}`),
   /** A record as its view page shows it: the infolist's entries, related records by name. */
-  /** `page`: one of the resource's `record_pages`, instead of its view page. */
+  /** `page`: one of the resource's record pages (`pages.record`), instead of its view page. */
   view: (resource: string, id: Key, page?: string) =>
     request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}/view${page ? `?page=${encodeURIComponent(page)}` : ''}`),
   create: (resource: string, values: Values) =>

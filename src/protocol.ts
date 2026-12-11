@@ -75,7 +75,7 @@ export type Failure = RecordFailure | RowFailure;
  */
 export type RunStatus = "queued" | "running" | "completed" | "failed";
 /**
- * What `POST {realtime.authEndpoint}` answers: the transport's own authorization.
+ * What `POST {realtime.auth_endpoint}` answers: the transport's own authorization.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RealtimeAuth".
@@ -270,10 +270,6 @@ export type Block =
  */
 export type FormMode = "page" | "modal" | "drawer";
 /**
- * How the create / edit form opens; the resource decides, not the user.
- */
-export type FormMode1 = "page" | "modal" | "drawer";
-/**
  * A tree of blocks; the server has dropped what this user may not see, and the containers left empty.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -291,10 +287,6 @@ export type ButtonShow2 = "icon" | "label" | "both";
  * via the `definition` "Record".
  */
 export type Record = RecordFields;
-/**
- * How the create / edit form opens; the resource decides, not the user.
- */
-export type FormMode2 = "page" | "modal" | "drawer";
 
 export interface Protocol {}
 /**
@@ -314,7 +306,7 @@ export interface OpenEffect {
   resource: string;
   record: Key;
   /**
-   * Since 1.10: the record page (`record_pages`) to open instead of its view page or form.
+   * Since 1.10: the record page (`pages.record`) to open instead of its view page or form.
    */
   page?: string;
 }
@@ -555,7 +547,7 @@ export interface Me {
   email: string;
 }
 /**
- * The Pusher protocol's signature for a private channel (`POST {realtime.authEndpoint}`).
+ * The Pusher protocol's signature for a private channel (`POST {realtime.auth_endpoint}`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "ChannelAuth".
@@ -564,7 +556,7 @@ export interface ChannelAuth {
   auth: string;
 }
 /**
- * A Centrifugo connection token for the signed-in user (`POST {realtime.authEndpoint}`): a JWT (HS256) whose `sub` is the user's key and `exp` its expiry.
+ * A Centrifugo connection token for the signed-in user (`POST {realtime.auth_endpoint}`): a JWT (HS256) whose `sub` is the user's key and `exp` its expiry.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "ConnectionToken".
@@ -615,12 +607,6 @@ export interface Bootstrap {
 export interface MenuItem {
   name: string;
   label: string;
-  /**
-   * The groups it sits in, outermost first, by label: items with the same path share their groups, which keep the order of their first item. Absent: at the top.
-   *
-   * @minItems 1
-   */
-  group?: [string, ...string[]];
   /**
    * An icon's name in the frontend's registry (Lucide's names for the built-in set). An unknown name shows no icon.
    */
@@ -707,7 +693,7 @@ export interface NotificationsConfig {
   realtime: PusherRealtime | CentrifugoRealtime | null;
 }
 /**
- * A Pusher-protocol server (Reverb, Soketi, Pusher). `channel` is the user's private channel `private-kabinet.users.{id}`; `authEndpoint` signs a subscription to it.
+ * A Pusher-protocol server (Reverb, Soketi, Pusher). `channel` is the user's private channel `private-kabinet.users.{id}`; `auth_endpoint` signs a subscription to it.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "PusherRealtime".
@@ -718,15 +704,15 @@ export interface PusherRealtime {
   host: string;
   port: number;
   scheme: "http" | "https";
+  channel: string;
+  event: string;
   /**
    * Where the signed-in user gets the transport's authorization (same origin, session and CSRF).
    */
-  authEndpoint: string;
-  channel: string;
-  event: string;
+  auth_endpoint: string;
 }
 /**
- * A Centrifugo server. `url`: its WebSocket endpoint; `authEndpoint` gives a connection token; `channel` is the user-limited channel `kabinet.users#{id}`, which Centrifugo lets only that user join.
+ * A Centrifugo server. `url`: its WebSocket endpoint; `auth_endpoint` gives a connection token; `channel` is the user-limited channel `kabinet.users#{id}`, which Centrifugo lets only that user join.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "CentrifugoRealtime".
@@ -734,12 +720,12 @@ export interface PusherRealtime {
 export interface CentrifugoRealtime {
   transport: "centrifugo";
   url: string;
+  channel: string;
+  event: string;
   /**
    * Where the signed-in user gets the transport's authorization (same origin, session and CSRF).
    */
-  authEndpoint: string;
-  channel: string;
-  event: string;
+  auth_endpoint: string;
 }
 /**
  * The look the panel starts in: `light`, `dark`, or `system` (the device's). With `switcher`, the user may change it; their choice stays on their device. Without `theme`, the device's, no switcher. `name`: the visual theme the panel starts in, a frontend theme plugin's name such as `slate`; without it, the panel's default theme. With `picker`, the user may choose among the themes the frontend has; their choice stays on their device. Without `picker`, `name` is the only theme.
@@ -825,10 +811,6 @@ export interface FormProps {
    * The field takes the form's whole width, not the narrower column the others share (a rich text editor). Since 1.6.
    */
   full_width?: true;
-  /**
-   * Deprecated since 1.2, to go in 2.0: `editable: false` says it. A server of 1.0–1.1 sends it, so a client still reads it.
-   */
-  readonly?: true;
   /**
    * Absent: writable. `false`: read-only for this user, who sees it; their input is ignored. `"create"`: writable on create, read-only on a saved record, whose update ignores its input. Since 1.2.
    */
@@ -1650,7 +1632,7 @@ export interface TabsBlock {
   ];
 }
 /**
- * A resource's list. `id`: the block's name, for a detail's `master` (a named table's rows select instead of opening). `master`: the key of the row selected in table `block` goes into `filter[filter]`. `filters`: fixed `filter[...]` values, never shown. `actions`: the actions it offers (all of the resource's when absent). `record_filter`: a relation manager's filter, which gets the page record's key. `relation`: a relation manager by the page record's relation: its rows are the record's related records (`via`), and "+ New" makes one of them. `form_mode`: how a record opened from it shows (its view, its form, + New), over the resource's own: a list opening pages, its relation manager drawers.
+ * A resource's list. `id`: the block's name, for a detail's `master` (a named table's rows select instead of opening). `master`: the key of the row selected in table `block` goes into `filter[filter]`. `filters`: fixed `filter[...]` values, never shown. `actions`: the actions it offers (all of the resource's when absent). `record_filter`: a relation manager's filter, which gets the page record's key. `relation`: a relation manager by the page record's relation: its rows are the record's related records (`via`), and "+ New" makes one of them. `open`: how a record opened from it shows (its view, its form, + New), over the resource's own: a list opening pages, its relation manager drawers.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "TableBlock".
@@ -1676,14 +1658,19 @@ export interface TableBlock {
     kind: "has_many" | "many_to_many";
     foreign_key?: string;
   };
-  form_mode?: FormMode;
-  view_mode?: FormMode1;
   /**
    * Since 1.11. The table's columns this block shows, in this order; all of them when absent. A relation manager without it leaves out the columns that only name the page record (its foreign key, a morph's type and id).
    *
    * @minItems 1
    */
   columns?: [string, ...string[]];
+  /**
+   * How this table's records open, when not as the resource's `open`. Since 1.14 (was `form_mode`, `view_mode`).
+   */
+  open?: {
+    form?: FormMode;
+    view?: FormMode;
+  };
 }
 /**
  * The record's form: only on a resource's create / edit page.
@@ -1758,25 +1745,33 @@ export interface Action {
   name: string;
   label: string;
   target: "record" | "bulk" | "standalone";
-  group?: string;
   confirm?: string;
   destructive?: true;
   /**
    * An icon's name in the frontend's registry (Lucide's names for the built-in set), shown on its button. An unknown name shows no icon. Since 1.6.
    */
   icon?: string;
-  button?: ButtonShow2;
-  /**
-   * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is. Since 1.7.
-   *
-   * @minItems 1
-   */
-  show_on?: ["table" | "view" | "edit", ...("table" | "view" | "edit")[]];
   queued?: true;
   /**
    * @minItems 1
    */
   form?: [FormField, ...FormField[]];
+  /**
+   * Where and how its button shows. Absent: the place's defaults. Since 1.14 (was `button`, `group`, `show_on`).
+   */
+  display?: {
+    show?: ButtonShow2;
+    /**
+     * The UI shows the actions of one group together, in a dropdown with this label.
+     */
+    group?: string;
+    /**
+     * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is.
+     *
+     * @minItems 1
+     */
+    on?: ["table" | "view" | "edit", ...("table" | "view" | "edit")[]];
+  };
 }
 /**
  * A list row of a table without keys (`TableSchema.keyed: false`): only its values, and their text where the server formats them. Not a record: it has no `id`, `version` or `can`.
@@ -1813,7 +1808,14 @@ export interface ListPage {
   meta: {
     page: number;
     per_page: number;
-    total: number;
+    /**
+     * The records the list matches, with its filters and search: what `last_page` counts. Since 1.14 (was `total`).
+     */
+    filtered: number;
+    /**
+     * Every record, without the filters and search; only while some narrow the list, and only when the backend counts it. Since 1.14.
+     */
+    total?: number;
     last_page: number;
   };
   summaries: Summaries;
@@ -1970,29 +1972,13 @@ export interface ResourceSchema {
   form: FormField[];
   table: TableSchema;
   actions: Action[];
-  form_mode: FormMode;
-  /**
-   * Since 1.10: the record's pages besides view and edit, by `name` (its tree in `pages`, its address `/resources/{r}/{id}/{name}`), with their `label`. An `open` effect with `page` goes there; nothing else links to them.
-   *
-   * @minItems 1
-   */
-  record_pages?: [
-    {
-      name: string;
-      label: string;
-    },
-    ...{
-      name: string;
-      label: string;
-    }[]
-  ];
-  view_mode?: FormMode2;
   infolist?: Entry[];
   pages: ResourcePages;
   /**
    * 34: the resource is audited — `GET …/records/{id}/audit` gives a record's history. Written only when true.
    */
   audit?: true;
+  open: Open;
 }
 /**
  * What the user may do to the resource as a whole.
@@ -2010,26 +1996,7 @@ export interface ResourceAbilities {
 export interface TableSchema {
   columns: Column[];
   filters: Filter[];
-  searchable: boolean;
-  /**
-   * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar. Absent: in the bar. Since 1.6.
-   */
-  filters_dropdown?: true;
-  /**
-   * Rows open only by their buttons, not a click: each row has these of View, Edit and Delete as icons (as its `can` allows too), and its actions in one menu. Absent: a click opens the row. Since 1.7.
-   */
-  actions_column?: ("view" | "edit" | "delete")[];
-  /**
-   * With `actions_column`: its View, Edit and Delete go in the row's menu, above its actions, instead of showing as icons. Since 1.7.
-   */
-  actions_menu?: true;
   per_page: number;
-  /**
-   * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged.
-   *
-   * @minItems 1
-   */
-  per_page_options?: [number, ...number[]];
   /**
    * The order the server lists in when the query has no `sort`, in `sort` notation (`-id`: by `id`, descending). The UI shows it as the current sort. Since 1.3.
    */
@@ -2050,6 +2017,44 @@ export interface TableSchema {
    * One list of every row, no pages: `meta` is page 1 of 1, and the client shows no pager. Written only when false.
    */
   paginated?: false;
+  ui: TableUi;
+}
+/**
+ * How the table looks; the server resolved the panel's defaults into it. Since 1.14 (was `searchable`, `filters_dropdown`, `actions_column`, `actions_menu`, `per_page_options`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "TableUi".
+ */
+export interface TableUi {
+  /**
+   * The table has a search box.
+   */
+  search: boolean;
+  filters: {
+    /**
+     * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar.
+     */
+    menu: boolean;
+  };
+  /**
+   * Rows open only by their buttons, not a click. Absent: a click opens the row.
+   */
+  actions?: {
+    /**
+     * Each row has these of View, Edit and Delete as icons (as its `can` allows too), and its actions in one menu.
+     */
+    column: ("view" | "edit" | "delete")[];
+    /**
+     * View, Edit and Delete go in the row's menu, above its actions, instead of showing as icons.
+     */
+    menu: boolean;
+  };
+  /**
+   * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged.
+   *
+   * @minItems 1
+   */
+  per_page_options?: [number, ...number[]];
 }
 /**
  * The resource's default block trees, filtered for this user like any page.
@@ -2062,5 +2067,31 @@ export interface ResourcePages {
   create: Layout;
   edit: Layout;
   view?: Layout;
-  [k: string]: Layout | undefined;
+  /**
+   * Since 1.14 (was `record_pages`): the record's pages besides view and edit, at `/resources/{r}/{id}/{name}`. An `open` effect with `page` goes there; nothing else links to them.
+   *
+   * @minItems 1
+   */
+  record?: [
+    {
+      name: string;
+      label: string;
+      layout: Layout;
+    },
+    ...{
+      name: string;
+      label: string;
+      layout: Layout;
+    }[]
+  ];
+}
+/**
+ * How a record opens: `form` the create and edit form, `view` the view page (absent: as `form`). Since 1.14 (was `form_mode`, `view_mode`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Open".
+ */
+export interface Open {
+  form: FormMode;
+  view?: FormMode;
 }
