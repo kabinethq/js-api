@@ -1184,6 +1184,10 @@ export interface ColumnProps {
    */
   width?: string;
   /**
+   * Since 1.14: a button next to the value copies it as shown.
+   */
+  copyable?: true;
+  /**
    * Since 1.14: the user may hide or show the column; `hidden`: it starts hidden.
    */
   toggleable?: "shown" | "hidden";
@@ -1365,6 +1369,10 @@ export interface TextEntry {
  */
 export interface EntryProps {
   label: string;
+  /**
+   * Since 1.14: a button next to the value copies it as shown.
+   */
+  copyable?: true;
 }
 /**
  * Formatted text from HTML, such as a RichEditor's. The server sends only the markup its RichEditor keeps (`markup`, else the basic set; as stored when `raw`); the client renders it apart from the page's styles.
