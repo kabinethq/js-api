@@ -1669,6 +1669,10 @@ export interface TableBlock {
    */
   columns?: [string, ...string[]];
   /**
+   * Since 1.14. This block's page size, over its resource table's; it joins the sizes the user may pick.
+   */
+  per_page?: number;
+  /**
    * Since 1.14. The card's heading: this text, or `false` for none. Absent: a relation manager's is its resource's label, unless a labelled section around it already names it; other tables have none.
    */
   heading?: string | false;
@@ -2047,6 +2051,18 @@ export interface TableUi {
      * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar.
      */
     menu: boolean;
+    /**
+     * The Filters button shows its label; with neither this nor `count`, its icon alone.
+     */
+    label: boolean;
+    /**
+     * The Filters button shows how many filters are set.
+     */
+    count: boolean;
+    /**
+     * The filters set show as removable chips under the toolbar.
+     */
+    chips: boolean;
   };
   /**
    * Rows open only by their buttons, not a click. Absent: a click opens the row.
@@ -2062,11 +2078,25 @@ export interface TableUi {
     menu: boolean;
   };
   /**
-   * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged.
+   * Page sizes the list offers; includes `per_page`. Only for the UI: the server's `per_page` rules are unchanged. Absent on a table without pages.
    *
    * @minItems 1
    */
   per_page_options?: [number, ...number[]];
+  /**
+   * How tall its rows are, until the user picks in the table's settings.
+   */
+  density: "normal" | "compact";
+  sticky: {
+    /**
+     * The header row stays on screen as the rows scroll.
+     */
+    header: boolean;
+    /**
+     * The first column stays on screen as the table scrolls sideways.
+     */
+    column: boolean;
+  };
 }
 /**
  * The resource's default block trees, filtered for this user like any page.
