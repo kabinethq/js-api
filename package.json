@@ -1,6 +1,6 @@
 {
   "name": "@kabinet/api",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "The kabinet protocol's HTTP client and types, without a UI framework.",
   "license": "MIT",
   "homepage": "https://kabinethq.com",
@@ -24,7 +24,7 @@
     "prepack": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
-    "@kabinet/protocol": "^1.9.0",
+    "@kabinet/protocol": "^1.10.0",
     "json-schema-to-typescript": "16.0.0",
     "typescript": "6.0.3"
   },

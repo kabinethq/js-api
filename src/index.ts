@@ -212,7 +212,9 @@ export const api = {
   records: (resource: string, query: URLSearchParams) => request<ListPage>('GET', `${base(resource)}/records?${query}`),
   record: (resource: string, id: Key) => request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}`),
   /** A record as its view page shows it: the infolist's entries, related records by name. */
-  view: (resource: string, id: Key) => request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}/view`),
+  /** `page`: one of the resource's `record_pages`, instead of its view page. */
+  view: (resource: string, id: Key, page?: string) =>
+    request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}/view${page ? `?page=${encodeURIComponent(page)}` : ''}`),
   create: (resource: string, values: Values) =>
     request<Record>('POST', `${base(resource)}/records`, { values }).then(touch(resource)),
   /** `version`: the record's as the form loaded it; another one since is a 409 (`Stale`). */

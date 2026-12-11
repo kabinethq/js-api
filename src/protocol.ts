@@ -313,6 +313,10 @@ export interface OpenEffect {
   type: "open";
   resource: string;
   record: Key;
+  /**
+   * Since 1.10: the record page (`record_pages`) to open instead of its view page or form.
+   */
+  page?: string;
 }
 /**
  * A file the action made, for the user who ran it: `GET /kabinet/downloads/{id}`.
@@ -373,6 +377,7 @@ export interface RecordFields {
   title?: string;
   values: Values;
   display?: Display;
+  urls?: Urls;
   can: Abilities | TrashedAbilities;
   /**
    * Opaque; the same while the stored row is the same, different after any change to it. Sent back on update and record actions to catch a concurrent change (409).
@@ -404,6 +409,15 @@ export interface Morphed {
  */
 export interface Display {
   [k: string]: string;
+}
+/**
+ * Since 1.10: a column's or entry's value as a link, by its key: an `http(s)`, `mailto:` or `tel:` address or one on this site (`/…`), in a new tab with `new_tab`. Absent when there is none.
+ */
+export interface Urls {
+  [k: string]: {
+    url: string;
+    new_tab: boolean;
+  };
 }
 /**
  * What the server says this user may do to a live record.
@@ -1716,6 +1730,7 @@ export interface MetricBlock {
 export interface Row {
   values: Values;
   display?: Display;
+  urls?: Urls;
 }
 /**
  * The body of a create (`POST …/records`) and an update (`PATCH …/records/{id}`): the form's values, and on an update the `version` the form was loaded at. Keys a form doesn't have are ignored; errors are keyed by field (`name`, `contacts.0.name`).
@@ -1899,6 +1914,21 @@ export interface ResourceSchema {
   table: TableSchema;
   actions: Action[];
   form_mode: FormMode;
+  /**
+   * Since 1.10: the record's pages besides view and edit, by `name` (its tree in `pages`, its address `/resources/{r}/{id}/{name}`), with their `label`. An `open` effect with `page` goes there; nothing else links to them.
+   *
+   * @minItems 1
+   */
+  record_pages?: [
+    {
+      name: string;
+      label: string;
+    },
+    ...{
+      name: string;
+      label: string;
+    }[]
+  ];
   view_mode?: FormMode2;
   infolist?: Entry[];
   pages: ResourcePages;
@@ -2005,4 +2035,5 @@ export interface ResourcePages {
   create: Layout;
   edit: Layout;
   view?: Layout;
+  [k: string]: Layout | undefined;
 }
