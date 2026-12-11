@@ -265,6 +265,9 @@ export const api = {
    * answers with its run. */
   standaloneAction: (resource: string, action: string, values: Values, query?: string) =>
     request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, actionBody(values, { query })).then(touch(resource)),
+  /** Runs a custom page's action (protocol 1.12): no records, it answers what to do next, if anything. */
+  pageAction: (page: string, action: string, values: Values) =>
+    request<{ effect?: Effect }>('POST', `${prefix}/pages/${encodeURIComponent(page)}/actions/${action}`, actionBody(values, {})),
   /** A queued run changed records after its request answered: tell the resource's tables and forms. */
   touch: (resource: string) => touch(resource)(undefined),
   /** `filters`: a table's `filter[…]` and `search` params, for a metric linked to it. */

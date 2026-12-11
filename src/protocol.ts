@@ -281,16 +281,16 @@ export type FormMode1 = "page" | "modal" | "drawer";
  */
 export type Layout = Block[];
 /**
+ * How a button shows: its icon, its label, or both.
+ */
+export type ButtonShow2 = "icon" | "label" | "both";
+/**
  * A record (show, create, update, restore), a list row, or a record as its view page shows it.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Record".
  */
 export type Record = RecordFields;
-/**
- * How a button shows: its icon, its label, or both.
- */
-export type ButtonShow2 = "icon" | "label" | "both";
 /**
  * How the create / edit form opens; the resource decides, not the user.
  */
@@ -586,6 +586,13 @@ export interface Bootstrap {
   menu: MenuEntry[];
   notifications: NotificationsConfig;
   theme?: Theme;
+  /**
+   * Since 1.12: what the header shows. `name`: absent, the page's own title (the app's name); `logo`: an image's URL, shown instead of the name, which becomes its text. Absent: the page's title.
+   */
+  brand?: {
+    name?: string;
+    logo?: string;
+  };
   buttons?: ButtonShow;
   timezone?: TimeZone;
   /**
@@ -1562,6 +1569,10 @@ export interface PageSchema {
    */
   title?: string;
   layout: Layout;
+  /**
+   * Since 1.12: the page's own actions, on no records (`standalone`), run by `POST /kabinet/pages/{page}/actions/{name}`, answering a `StandaloneResult`. Absent: none.
+   */
+  actions?: Action[];
 }
 /**
  * Panels one after another.
@@ -1730,6 +1741,36 @@ export interface MetricBlock {
    * The `id` of a table block on the same page, of the metric's resource: the metric counts what that table's filters and search select.
    */
   table?: string;
+}
+/**
+ * `standalone` runs without records; actions of one `group` share a dropdown; `destructive` gets a red button.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Action".
+ */
+export interface Action {
+  name: string;
+  label: string;
+  target: "record" | "bulk" | "standalone";
+  group?: string;
+  confirm?: string;
+  destructive?: true;
+  /**
+   * An icon's name in the frontend's registry (Lucide's names for the built-in set), shown on its button. An unknown name shows no icon. Since 1.6.
+   */
+  icon?: string;
+  button?: ButtonShow2;
+  /**
+   * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is. Since 1.7.
+   *
+   * @minItems 1
+   */
+  show_on?: ["table" | "view" | "edit", ...("table" | "view" | "edit")[]];
+  queued?: true;
+  /**
+   * @minItems 1
+   */
+  form?: [FormField, ...FormField[]];
 }
 /**
  * A list row of a table without keys (`TableSchema.keyed: false`): only its values, and their text where the server formats them. Not a record: it has no `id`, `version` or `can`.
@@ -2003,36 +2044,6 @@ export interface TableSchema {
    * One list of every row, no pages: `meta` is page 1 of 1, and the client shows no pager. Written only when false.
    */
   paginated?: false;
-}
-/**
- * `standalone` runs without records; actions of one `group` share a dropdown; `destructive` gets a red button.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Action".
- */
-export interface Action {
-  name: string;
-  label: string;
-  target: "record" | "bulk" | "standalone";
-  group?: string;
-  confirm?: string;
-  destructive?: true;
-  /**
-   * An icon's name in the frontend's registry (Lucide's names for the built-in set), shown on its button. An unknown name shows no icon. Since 1.6.
-   */
-  icon?: string;
-  button?: ButtonShow2;
-  /**
-   * Where a record action's button shows: a table's rows, the view page, the edit form. Absent: `table` and `view`. An `actions` block shows what it names wherever it is. Since 1.7.
-   *
-   * @minItems 1
-   */
-  show_on?: ["table" | "view" | "edit", ...("table" | "view" | "edit")[]];
-  queued?: true;
-  /**
-   * @minItems 1
-   */
-  form?: [FormField, ...FormField[]];
 }
 /**
  * The resource's default block trees, filtered for this user like any page.
