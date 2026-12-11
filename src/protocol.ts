@@ -593,9 +593,9 @@ export interface Bootstrap {
   };
   buttons?: ButtonShow;
   /**
-   * Since 1.14. How cards show their heading: absent, a title over the card's toolbar; `bar`, a strip across its top with the card's actions at its right.
+   * How cards show their heading: `plain`, a title over the card's toolbar; `bar`, a strip across its top with the card's actions at its right. Absent: the theme's default, else `plain`. Since 1.14; `plain` since 1.15.
    */
-  headings?: "bar";
+  headings?: "plain" | "bar";
   timezone?: TimeZone;
   /**
    * The language the backend writes its text in (labels, messages), as a BCP 47 tag (`uk`, `en-US`). The panel shows its own text in it, from a language pack when it has one, English otherwise. Absent: the browser's language.
@@ -2048,7 +2048,7 @@ export interface TableSchema {
   ui: TableUi;
 }
 /**
- * How the table looks; the server resolved the panel's defaults into it. Since 1.14 (was `searchable`, `filters_dropdown`, `actions_column`, `actions_menu`, `per_page_options`).
+ * How the table looks. Only `search` is always there; a look the backend leaves out is the theme's or the frontend's default (`density` normal, `sticky` off, `filters` in the bar, the Filters button with its label and count, chips on). Since 1.14 (was `searchable`, `filters_dropdown`, `actions_column`, `actions_menu`, `per_page_options`); since 1.15 the look's fields are optional.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "TableUi".
@@ -2058,23 +2058,23 @@ export interface TableUi {
    * The table has a search box.
    */
   search: boolean;
-  filters: {
+  filters?: {
     /**
      * The toolbar's filters sit in a dropdown behind a Filters button, next to the search, instead of in the bar.
      */
-    menu: boolean;
+    menu?: boolean;
     /**
      * The Filters button shows its label; with neither this nor `count`, its icon alone.
      */
-    label: boolean;
+    label?: boolean;
     /**
      * The Filters button shows how many filters are set.
      */
-    count: boolean;
+    count?: boolean;
     /**
      * The filters set show as removable chips under the toolbar.
      */
-    chips: boolean;
+    chips?: boolean;
   };
   /**
    * Rows open only by their buttons, not a click. Absent: a click opens the row.
@@ -2098,16 +2098,16 @@ export interface TableUi {
   /**
    * How tall its rows are, until the user picks in the table's settings.
    */
-  density: "normal" | "compact";
-  sticky: {
+  density?: "normal" | "compact";
+  sticky?: {
     /**
      * The header row stays on screen as the rows scroll.
      */
-    header: boolean;
+    header?: boolean;
     /**
      * The first column stays on screen as the table scrolls sideways.
      */
-    column: boolean;
+    column?: boolean;
   };
 }
 /**
