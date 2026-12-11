@@ -587,6 +587,12 @@ export interface Bootstrap {
   notifications: NotificationsConfig;
   theme?: Theme;
   /**
+   * Since 1.13: frontend plugins' options by package name, such as `{ "@kabinethq/tabs": { "new": "start" } }`; each plugin says what its own mean. Absent: none.
+   */
+  plugins?: {
+    [k: string]: {};
+  };
+  /**
    * Since 1.12: what the header shows. `name`: absent, the page's own title (the app's name); `logo`: an image's URL, shown instead of the name, which becomes its text. Absent: the page's title.
    */
   brand?: {
