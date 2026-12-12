@@ -370,6 +370,7 @@ export interface RecordFields {
   values: Values;
   display?: Display;
   urls?: Urls;
+  links?: Links;
   can: Abilities | TrashedAbilities;
   /**
    * Opaque; the same while the stored row is the same, different after any change to it. Sent back on update and record actions to catch a concurrent change (409).
@@ -409,6 +410,16 @@ export interface Urls {
   [k: string]: {
     url: string;
     new_tab: boolean;
+  };
+}
+/**
+ * Since 1.16: a column's or entry's value as a link to a record the user may view, by its key: `record` of `resource`, opened as that resource opens its own at `opens`: its `view` page, its form (`edit`) or one of its `pages.record`. Absent when there is none.
+ */
+export interface Links {
+  [k: string]: {
+    resource: string;
+    record: string;
+    opens: string;
   };
 }
 /**
@@ -1811,6 +1822,7 @@ export interface Row {
   values: Values;
   display?: Display;
   urls?: Urls;
+  links?: Links;
 }
 /**
  * The body of a create (`POST …/records`) and an update (`PATCH …/records/{id}`): the form's values, and on an update the `version` the form was loaded at. Keys a form doesn't have are ignored; errors are keyed by field (`name`, `contacts.0.name`).
@@ -2029,6 +2041,10 @@ export interface TableSchema {
    * The order the server lists in when the query has no `sort`, in `sort` notation (`-id`: by `id`, descending). The UI shows it as the current sort. Since 1.3.
    */
   default_sort?: string;
+  /**
+   * Where a click on a row goes, or on its key when rows open by buttons (`ui.actions`): `view`, the form (`edit`) or one of `pages.record`. Absent: `view`. Without an infolist `view` is the form, and who may not update the record gets `view` for `edit`. Since 1.16.
+   */
+  opens?: string;
   /**
    * A column that already shows the record's key, so the UI drops its own key column. Since 1.3.
    */
