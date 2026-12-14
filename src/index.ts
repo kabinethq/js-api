@@ -129,16 +129,19 @@ const base = (resource: string) => `${prefix}/resources/${resource}`
 /** A file waiting to be saved into its field as `{ upload }` (32); `name` is the file's, as the server cleaned it. */
 export type Upload = { upload: string; name: string }
 
+/** A field's key in a URL: one inside a JSON column may hold a `/` (`images->image/jpeg`), and a web server may refuse `%2F`. */
+const fieldPath = (field: string) => field.split('/').map(encodeURIComponent).join('/')
+
 /** `GET …/records/{id}/files/{field}`; `version` busts the browser's cache once the file changes. */
 export const fileUrl = (resource: string, id: Key, field: string, version?: string) =>
-  `${base(resource)}/records/${encodeURIComponent(id)}/files/${encodeURIComponent(field)}${version ? `?v=${encodeURIComponent(version)}` : ''}`
+  `${base(resource)}/records/${encodeURIComponent(id)}/files/${fieldPath(field)}${version ? `?v=${encodeURIComponent(version)}` : ''}`
 
 /** Uploads one file for a field of record `id` (`null`: the create form's). XHR, not fetch: only it reports
  * upload progress. `progress` gets 0…1. Errors as `request`'s: 401 signs out, 422 is `Invalid` on `file`. */
 async function upload(resource: string, id: Key | null, field: string, file: File, progress: (done: number) => void) {
   if (xsrfToken() === undefined) await csrfCookie()
   const record = id === null ? '' : `/records/${encodeURIComponent(id)}`
-  const url = `${base(resource)}${record}/fields/${encodeURIComponent(field)}/uploads`
+  const url = `${base(resource)}${record}/fields/${fieldPath(field)}/uploads`
   const body = new FormData()
   body.append('file', file)
   const xhr = new XMLHttpRequest()

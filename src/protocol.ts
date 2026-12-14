@@ -58,84 +58,33 @@ export type Rows = {
   [k: string]: Scalar;
 }[];
 /**
- * `POST /kabinet/resources/{r}/actions/{name}` answering 200: a bulk action's report, or a standalone action's effect.
+ * A field of a record's or an action's form: one of the vocabulary, or an app's own component (`CustomField`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "ActionResult".
+ * via the `definition` "FormField".
  */
-export type ActionResult = BulkResult | StandaloneResult;
+export type FormField =
+  | TextInput
+  | MarkdownEditor
+  | RichEditor
+  | CodeEditor
+  | NumberInput
+  | DatePicker
+  | DateTimePicker
+  | Select
+  | RelationshipSelect
+  | MorphToSelect
+  | Toggle
+  | CheckboxList
+  | Password
+  | FileInput
+  | FileUpload
+  | ImageUpload
+  | Repeater
+  | Builder
+  | CustomField;
 /**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Failure".
- */
-export type Failure = RecordFailure | RowFailure;
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "RunStatus".
- */
-export type RunStatus = "queued" | "running" | "completed" | "failed";
-/**
- * What `POST {realtime.auth_endpoint}` answers: the transport's own authorization.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "RealtimeAuth".
- */
-export type RealtimeAuth = ChannelAuth | ConnectionToken;
-/**
- * `<major>.<minor>`: a minor version only adds; a major one breaks.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "ProtocolVersion".
- */
-export type ProtocolVersion = string;
-/**
- * A menu link to a resource, a page or an address, or a group of entries.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "MenuEntry".
- */
-export type MenuEntry = MenuResourceLink | MenuPageLink | MenuUrlLink | MenuGroup;
-/**
- * How the panel's buttons show by default, its own (New, Edit, Save…) and actions': `icon`, `label` or `both`; absent, `both`. A button without an icon shows its label. Since 1.6.
- */
-export type ButtonShow = "icon" | "label" | "both";
-/**
- * An IANA time zone (`Europe/Kyiv`, `UTC`) moments are shown and entered in: a field's `props.timezone`, else the bootstrap's (the panel's), else the user's own. The wire value stays a `Moment` in UTC.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "TimeZone".
- */
-export type TimeZone = string;
-/**
- * How a button shows: its icon, its label, or both.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "ButtonShow".
- */
-export type ButtonShow1 = "icon" | "label" | "both";
-/**
- * A moment: ISO 8601 in UTC with `Z`, any fraction of a second or none (`2026-12-03T10:15:30Z`).
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Moment".
- */
-export type Moment = string;
-/**
- * A day without a time: `YYYY-MM-DD`, shown as is, never shifted by a time zone.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Day".
- */
-export type Day = string;
-/**
- * A 204 has no body.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "NoContent".
- */
-export type NoContent = null;
-/**
- * A column of the model, or `relation.column`: a to-one related record's, in a table or an infolist; in a form (since 1.8), a has-one or morph-one related record's.
+ * A column of the model, or `relation.column`: a to-one related record's, in a table or an infolist; in a form (since 1.8), a has-one or morph-one related record's. `column->key`: a value inside a JSON column; its keys may hold a `/` (`images->image/jpeg`), in a URL too.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FieldKey".
@@ -178,31 +127,12 @@ export type Expr =
       args: [Expr, ...Expr[]];
     };
 /**
- * A field of a record's or an action's form: one of the vocabulary, or an app's own component (`CustomField`).
+ * An IANA time zone (`Europe/Kyiv`, `UTC`) moments are shown and entered in: a field's `props.timezone`, else the bootstrap's (the panel's), else the user's own. The wire value stays a `Moment` in UTC.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "FormField".
+ * via the `definition` "TimeZone".
  */
-export type FormField =
-  | TextInput
-  | MarkdownEditor
-  | RichEditor
-  | CodeEditor
-  | NumberInput
-  | DatePicker
-  | DateTimePicker
-  | Select
-  | RelationshipSelect
-  | MorphToSelect
-  | Toggle
-  | CheckboxList
-  | Password
-  | FileInput
-  | FileUpload
-  | ImageUpload
-  | Repeater
-  | Builder
-  | CustomField;
+export type TimeZone = string;
 /**
  * A field of a Repeater's row: a plain value, without options from the server, files, rows of its own, or form rules (`visible_when`, `depends_on`, `sync_on`).
  *
@@ -214,12 +144,82 @@ export type RowField = (
 ) &
   RowField1;
 /**
+ * `POST /kabinet/resources/{r}/actions/{name}` answering 200: a bulk action's report, or a standalone action's effect.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ActionResult".
+ */
+export type ActionResult = BulkResult | StandaloneResult;
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Failure".
+ */
+export type Failure = RecordFailure | RowFailure;
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "RunStatus".
+ */
+export type RunStatus = "queued" | "running" | "completed" | "failed";
+/**
+ * What `POST {realtime.auth_endpoint}` answers: the transport's own authorization.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "RealtimeAuth".
+ */
+export type RealtimeAuth = ChannelAuth | ConnectionToken;
+/**
+ * `<major>.<minor>`: a minor version only adds; a major one breaks.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ProtocolVersion".
+ */
+export type ProtocolVersion = string;
+/**
+ * A menu link to a resource, a page or an address, or a group of entries.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "MenuEntry".
+ */
+export type MenuEntry = MenuResourceLink | MenuPageLink | MenuUrlLink | MenuGroup;
+/**
+ * How the panel's buttons show by default, its own (New, Edit, Save…) and actions': `icon`, `label` or `both`; absent, `both`. A button without an icon shows its label. Since 1.6.
+ */
+export type ButtonShow = "icon" | "label" | "both";
+/**
+ * How a button shows: its icon, its label, or both.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ButtonShow".
+ */
+export type ButtonShow1 = "icon" | "label" | "both";
+/**
+ * A moment: ISO 8601 in UTC with `Z`, any fraction of a second or none (`2026-12-03T10:15:30Z`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Moment".
+ */
+export type Moment = string;
+/**
+ * A day without a time: `YYYY-MM-DD`, shown as is, never shifted by a time zone.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Day".
+ */
+export type Day = string;
+/**
+ * A 204 has no body.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "NoContent".
+ */
+export type NoContent = null;
+/**
  * A table column.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Column".
  */
-export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | BooleanColumn | CustomColumn;
+export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | BooleanColumn | ImageColumn | CustomColumn;
 /**
  * A table filter: `filter[key]=…` in the list query.
  *
@@ -371,6 +371,10 @@ export interface RecordFields {
   display?: Display;
   urls?: Urls;
   links?: Links;
+  /**
+   * Since 1.17: this record's form, when its fields depend on the record: shown and edited by it instead of the resource's `form`. Written by the answers that carry the record's form values (show, create, update), and only for a resource with such fields.
+   */
+  form?: FormField[];
   can: Abilities | TrashedAbilities;
   /**
    * Opaque; the same while the stored row is the same, different after any change to it. Sent back on update and record actions to catch a concurrent change (409).
@@ -421,6 +425,391 @@ export interface Links {
     record: string;
     opens: string;
   };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "TextInput".
+ */
+export interface TextInput {
+  key: FieldKey;
+  component: "TextInput";
+  props: FormProps & {
+    minLength?: number;
+    maxLength?: number;
+  };
+}
+/**
+ * What every form field (of a record or an action) may say. A flag is written only when true. `default`: what create stores for a field the user can't write.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "FormProps".
+ */
+export interface FormProps {
+  label: string;
+  /**
+   * A hint shown under the field. Since 1.4.
+   */
+  helper_text?: string;
+  required?: true;
+  /**
+   * The field takes the form's whole width, not the narrower column the others share (a rich text editor). Since 1.6.
+   */
+  full_width?: true;
+  /**
+   * Absent: writable. `false`: read-only for this user, who sees it; their input is ignored. `"create"`: writable on create, read-only on a saved record, whose update ignores its input. Since 1.2.
+   */
+  editable?: false | "create";
+  default?: Scalar;
+  visible_when?: Expr;
+  /**
+   * @minItems 1
+   */
+  depends_on?: [string, ...string[]];
+  /**
+   * Record forms (33): fields whose change makes the client ask the server for this field's state (`…/form/sync`). Shown whole to whoever sees the field, even if it names a field hidden from them.
+   *
+   * @minItems 1
+   */
+  sync_on?: [string, ...string[]];
+}
+/**
+ * A text field written in Markdown; the value is the Markdown source.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "MarkdownEditor".
+ */
+export interface MarkdownEditor {
+  key: FieldKey;
+  component: "MarkdownEditor";
+  props: FormProps & {
+    maxLength?: number;
+  };
+}
+/**
+ * Formatted text; the value is HTML. The server keeps only the basic markup (protocol docs: BASIC): p, br, strong, em, u, s, code, pre, blockquote, h2, h3, ul, ol, li, hr, a with an http, https, mailto or relative href, and tables (table, caption, colgroup, col, thead, tbody, tfoot, tr, th, td, with colspan and rowspan on cells and span on columns); or the `markup` it names instead. Anything else is removed on save and when sent, unless `raw`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "RichEditor".
+ */
+export interface RichEditor {
+  key: FieldKey;
+  component: "RichEditor";
+  props: FormProps & {
+    maxLength?: number;
+    markup?: Markup;
+    /**
+     * The server keeps the HTML as given, unsanitized: the app's choice, for trusted authors. Never with `markup`. Since 1.4.
+     */
+    raw?: true;
+  };
+}
+/**
+ * The HTML the server keeps for a rich text field when it differs from the basic set: all of it, lowercase and sorted, as `elements` and the `attributes` kept on them. Never an element that runs, embeds or takes input (`script`, `style`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `button`, `link`, `meta`, `base`), an event handler (`on…`), `srcdoc`, `formaction` or `xlink:href`; URL attributes (`href`, `src`, `cite`) keep only http, https, mailto and relative URLs. Since 1.4.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Markup".
+ */
+export interface Markup {
+  elements: string[];
+  attributes: string[];
+}
+/**
+ * Source code or other plain text kept exactly as typed, shown in a monospace font.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CodeEditor".
+ */
+export interface CodeEditor {
+  key: FieldKey;
+  component: "CodeEditor";
+  props: FormProps & {
+    maxLength?: number;
+    /**
+     * What the code is written in, such as json, sql or html: a hint for highlighting only.
+     */
+    language?: string;
+  };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "NumberInput".
+ */
+export interface NumberInput {
+  key: FieldKey;
+  component: "NumberInput";
+  props: FormProps & {
+    min?: number;
+  };
+}
+/**
+ * A day: the value is a `Day` (`2026-12-07`), never shifted by a time zone.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DatePicker".
+ */
+export interface DatePicker {
+  key: FieldKey;
+  component: "DatePicker";
+  props: FormProps;
+}
+/**
+ * A moment: the value is a `Moment` in UTC; the client shows and takes it in the field's `timezone`, else the panel's, else the user's own.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateTimePicker".
+ */
+export interface DateTimePicker {
+  key: FieldKey;
+  component: "DateTimePicker";
+  props: FormProps & {
+    timezone?: TimeZone;
+  };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Select".
+ */
+export interface Select {
+  key: FieldKey;
+  component: "Select";
+  props: FormProps & {
+    options: Option[];
+  };
+}
+/**
+ * A static option of a Select or a SelectFilter; with `depends`, shown only while each named field has one of the listed values.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Option".
+ */
+export interface Option {
+  value: string;
+  label: string;
+  depends?: {
+    /**
+     * @minItems 1
+     */
+    [k: string]: [string, ...string[]];
+  };
+}
+/**
+ * Options come from `optionsUrl` (`?search`, `?value`, `?depends[...]`). The value is one key, or with `multiple` a list of keys: the records a many-to-many relationship links, saved by linking.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "RelationshipSelect".
+ */
+export interface RelationshipSelect {
+  key: FieldKey;
+  component: "RelationshipSelect";
+  props: FormProps & {
+    optionsUrl: string;
+    multiple?: true;
+  };
+}
+/**
+ * A record of one of several resources (a morph-to relationship): a type from `types`, then that type's record, whose options come from the type's `optionsUrl` as a RelationshipSelect's do. The value is `Morphed`, or null.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "MorphToSelect".
+ */
+export interface MorphToSelect {
+  key: FieldKey;
+  component: "MorphToSelect";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    types: [
+      {
+        value: string;
+        label: string;
+        optionsUrl: string;
+      },
+      ...{
+        value: string;
+        label: string;
+        optionsUrl: string;
+      }[]
+    ];
+  };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Toggle".
+ */
+export interface Toggle {
+  key: FieldKey;
+  component: "Toggle";
+  props: FormProps;
+}
+/**
+ * Several of fixed options, ticked: the value is a JSON list of the ticked options' values, in the options' order. Options with the same `group` sit together under its name.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CheckboxList".
+ */
+export interface CheckboxList {
+  key: FieldKey;
+  component: "CheckboxList";
+  props: FormProps & {
+    options: CheckboxOption[];
+  };
+}
+/**
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CheckboxOption".
+ */
+export interface CheckboxOption {
+  value: string;
+  label: string;
+  /**
+   * The heading it sits under; consecutive options of one group form it.
+   */
+  group?: string;
+}
+/**
+ * A new password or another secret: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Password".
+ */
+export interface Password {
+  key: FieldKey;
+  component: "Password";
+  props: FormProps & {
+    /**
+     * The shortest it takes, when not 8. Since 1.5.
+     */
+    minLength?: number;
+    /**
+     * Edited in a textarea, its line breaks kept. Since 1.5.
+     */
+    multiline?: true;
+  };
+}
+/**
+ * Sent as a multipart part named after the field.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "FileInput".
+ */
+export interface FileInput {
+  key: FieldKey;
+  component: "FileInput";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    accept?: [string, ...string[]];
+  };
+}
+/**
+ * A record's file: uploaded first (`POST …/fields/{field}/uploads`), then saved as `{ upload }`; `null` removes it. The record's value is the file name.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "FileUpload".
+ */
+export interface FileUpload {
+  key: FieldKey;
+  component: "FileUpload";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    accept: [string, ...string[]];
+    /**
+     * Bytes.
+     */
+    max_size: number;
+  };
+}
+/**
+ * FileUpload for an image: the server accepts only PNG, JPEG, GIF, WebP or (since 1.17) AVIF bytes, of a type `accept` names, and serves it inline.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ImageUpload".
+ */
+export interface ImageUpload {
+  key: FieldKey;
+  component: "ImageUpload";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    accept: [string, ...string[]];
+    /**
+     * Bytes.
+     */
+    max_size: number;
+  };
+}
+/**
+ * A list of rows, each a small form of its own `fields`. Its value is `Rows`; a row's error is keyed `key.index.field` (`contacts.0.name`), the list's own as `key`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Repeater".
+ */
+export interface Repeater {
+  key: FieldKey;
+  component: "Repeater";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    fields: [RowField, ...RowField[]];
+    minItems?: number;
+    maxItems?: number;
+    /**
+     * Since 1.11. A row's fields on one line, their labels once above the rows.
+     */
+    inline?: true;
+  };
+}
+/**
+ * A field rendered by a component of the app's frontend, named `vendor/Component`, so it never clashes with the vocabulary. The server checks its value by the rules of the field it was built from; `props` carry the common ones and whatever the component needs.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CustomField".
+ */
+export interface CustomField {
+  key: FieldKey;
+  component: string;
+  props: FormProps;
+}
+export interface RowField1 {
+  props?: {};
+}
+/**
+ * A list of rows of several kinds (`blocks`): a row's `type` names its block, its other keys are that block's `fields`. Its value is `Rows`; errors are keyed as a Repeater's (`content.0.text`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Builder".
+ */
+export interface Builder {
+  key: FieldKey;
+  component: "Builder";
+  props: FormProps & {
+    /**
+     * @minItems 1
+     */
+    blocks: [BuilderBlock, ...BuilderBlock[]];
+    minItems?: number;
+    maxItems?: number;
+  };
+}
+/**
+ * One kind of a Builder's rows: `name` is the row's `type`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "BuilderBlock".
+ */
+export interface BuilderBlock {
+  name: string;
+  label: string;
+  /**
+   * @minItems 1
+   */
+  fields: [RowField, ...RowField[]];
 }
 /**
  * What the server says this user may do to a live record.
@@ -765,22 +1154,6 @@ export interface Choice {
   label: string;
 }
 /**
- * A static option of a Select or a SelectFilter; with `depends`, shown only while each named field has one of the listed values.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Option".
- */
-export interface Option {
-  value: string;
-  label: string;
-  depends?: {
-    /**
-     * @minItems 1
-     */
-    [k: string]: [string, ...string[]];
-  };
-}
-/**
  * A 422: `message` is the first error (Laravel adds `(and N more errors)`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -808,375 +1181,6 @@ export interface Message {
 export interface ProtocolMismatch {
   message: "Unsupported protocol version.";
   protocol: ProtocolVersion;
-}
-/**
- * What every form field (of a record or an action) may say. A flag is written only when true. `default`: what create stores for a field the user can't write.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "FormProps".
- */
-export interface FormProps {
-  label: string;
-  /**
-   * A hint shown under the field. Since 1.4.
-   */
-  helper_text?: string;
-  required?: true;
-  /**
-   * The field takes the form's whole width, not the narrower column the others share (a rich text editor). Since 1.6.
-   */
-  full_width?: true;
-  /**
-   * Absent: writable. `false`: read-only for this user, who sees it; their input is ignored. `"create"`: writable on create, read-only on a saved record, whose update ignores its input. Since 1.2.
-   */
-  editable?: false | "create";
-  default?: Scalar;
-  visible_when?: Expr;
-  /**
-   * @minItems 1
-   */
-  depends_on?: [string, ...string[]];
-  /**
-   * Record forms (33): fields whose change makes the client ask the server for this field's state (`…/form/sync`). Shown whole to whoever sees the field, even if it names a field hidden from them.
-   *
-   * @minItems 1
-   */
-  sync_on?: [string, ...string[]];
-}
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "TextInput".
- */
-export interface TextInput {
-  key: FieldKey;
-  component: "TextInput";
-  props: FormProps & {
-    minLength?: number;
-    maxLength?: number;
-  };
-}
-/**
- * A text field written in Markdown; the value is the Markdown source.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "MarkdownEditor".
- */
-export interface MarkdownEditor {
-  key: FieldKey;
-  component: "MarkdownEditor";
-  props: FormProps & {
-    maxLength?: number;
-  };
-}
-/**
- * Formatted text; the value is HTML. The server keeps only the basic markup (protocol docs: BASIC): p, br, strong, em, u, s, code, pre, blockquote, h2, h3, ul, ol, li, hr, a with an http, https, mailto or relative href, and tables (table, caption, colgroup, col, thead, tbody, tfoot, tr, th, td, with colspan and rowspan on cells and span on columns); or the `markup` it names instead. Anything else is removed on save and when sent, unless `raw`.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "RichEditor".
- */
-export interface RichEditor {
-  key: FieldKey;
-  component: "RichEditor";
-  props: FormProps & {
-    maxLength?: number;
-    markup?: Markup;
-    /**
-     * The server keeps the HTML as given, unsanitized: the app's choice, for trusted authors. Never with `markup`. Since 1.4.
-     */
-    raw?: true;
-  };
-}
-/**
- * The HTML the server keeps for a rich text field when it differs from the basic set: all of it, lowercase and sorted, as `elements` and the `attributes` kept on them. Never an element that runs, embeds or takes input (`script`, `style`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `button`, `link`, `meta`, `base`), an event handler (`on…`), `srcdoc`, `formaction` or `xlink:href`; URL attributes (`href`, `src`, `cite`) keep only http, https, mailto and relative URLs. Since 1.4.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Markup".
- */
-export interface Markup {
-  elements: string[];
-  attributes: string[];
-}
-/**
- * Source code or other plain text kept exactly as typed, shown in a monospace font.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "CodeEditor".
- */
-export interface CodeEditor {
-  key: FieldKey;
-  component: "CodeEditor";
-  props: FormProps & {
-    maxLength?: number;
-    /**
-     * What the code is written in, such as json, sql or html: a hint for highlighting only.
-     */
-    language?: string;
-  };
-}
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "NumberInput".
- */
-export interface NumberInput {
-  key: FieldKey;
-  component: "NumberInput";
-  props: FormProps & {
-    min?: number;
-  };
-}
-/**
- * A day: the value is a `Day` (`2026-12-07`), never shifted by a time zone.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "DatePicker".
- */
-export interface DatePicker {
-  key: FieldKey;
-  component: "DatePicker";
-  props: FormProps;
-}
-/**
- * A moment: the value is a `Moment` in UTC; the client shows and takes it in the field's `timezone`, else the panel's, else the user's own.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "DateTimePicker".
- */
-export interface DateTimePicker {
-  key: FieldKey;
-  component: "DateTimePicker";
-  props: FormProps & {
-    timezone?: TimeZone;
-  };
-}
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Select".
- */
-export interface Select {
-  key: FieldKey;
-  component: "Select";
-  props: FormProps & {
-    options: Option[];
-  };
-}
-/**
- * Options come from `optionsUrl` (`?search`, `?value`, `?depends[...]`). The value is one key, or with `multiple` a list of keys: the records a many-to-many relationship links, saved by linking.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "RelationshipSelect".
- */
-export interface RelationshipSelect {
-  key: FieldKey;
-  component: "RelationshipSelect";
-  props: FormProps & {
-    optionsUrl: string;
-    multiple?: true;
-  };
-}
-/**
- * A record of one of several resources (a morph-to relationship): a type from `types`, then that type's record, whose options come from the type's `optionsUrl` as a RelationshipSelect's do. The value is `Morphed`, or null.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "MorphToSelect".
- */
-export interface MorphToSelect {
-  key: FieldKey;
-  component: "MorphToSelect";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    types: [
-      {
-        value: string;
-        label: string;
-        optionsUrl: string;
-      },
-      ...{
-        value: string;
-        label: string;
-        optionsUrl: string;
-      }[]
-    ];
-  };
-}
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Toggle".
- */
-export interface Toggle {
-  key: FieldKey;
-  component: "Toggle";
-  props: FormProps;
-}
-/**
- * Several of fixed options, ticked: the value is a JSON list of the ticked options' values, in the options' order. Options with the same `group` sit together under its name.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "CheckboxList".
- */
-export interface CheckboxList {
-  key: FieldKey;
-  component: "CheckboxList";
-  props: FormProps & {
-    options: CheckboxOption[];
-  };
-}
-/**
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "CheckboxOption".
- */
-export interface CheckboxOption {
-  value: string;
-  label: string;
-  /**
-   * The heading it sits under; consecutive options of one group form it.
-   */
-  group?: string;
-}
-/**
- * A new password or another secret: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Password".
- */
-export interface Password {
-  key: FieldKey;
-  component: "Password";
-  props: FormProps & {
-    /**
-     * The shortest it takes, when not 8. Since 1.5.
-     */
-    minLength?: number;
-    /**
-     * Edited in a textarea, its line breaks kept. Since 1.5.
-     */
-    multiline?: true;
-  };
-}
-/**
- * Sent as a multipart part named after the field.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "FileInput".
- */
-export interface FileInput {
-  key: FieldKey;
-  component: "FileInput";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    accept?: [string, ...string[]];
-  };
-}
-/**
- * A record's file: uploaded first (`POST …/fields/{field}/uploads`), then saved as `{ upload }`; `null` removes it. The record's value is the file name.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "FileUpload".
- */
-export interface FileUpload {
-  key: FieldKey;
-  component: "FileUpload";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    accept: [string, ...string[]];
-    /**
-     * Bytes.
-     */
-    max_size: number;
-  };
-}
-/**
- * FileUpload for an image: the server accepts only PNG, JPEG, GIF or WebP bytes and serves it inline.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "ImageUpload".
- */
-export interface ImageUpload {
-  key: FieldKey;
-  component: "ImageUpload";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    accept: [string, ...string[]];
-    /**
-     * Bytes.
-     */
-    max_size: number;
-  };
-}
-/**
- * A list of rows, each a small form of its own `fields`. Its value is `Rows`; a row's error is keyed `key.index.field` (`contacts.0.name`), the list's own as `key`.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Repeater".
- */
-export interface Repeater {
-  key: FieldKey;
-  component: "Repeater";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    fields: [RowField, ...RowField[]];
-    minItems?: number;
-    maxItems?: number;
-    /**
-     * Since 1.11. A row's fields on one line, their labels once above the rows.
-     */
-    inline?: true;
-  };
-}
-/**
- * A field rendered by a component of the app's frontend, named `vendor/Component`, so it never clashes with the vocabulary. The server checks its value by the rules of the field it was built from; `props` carry the common ones and whatever the component needs.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "CustomField".
- */
-export interface CustomField {
-  key: FieldKey;
-  component: string;
-  props: FormProps;
-}
-export interface RowField1 {
-  props?: {};
-}
-/**
- * A list of rows of several kinds (`blocks`): a row's `type` names its block, its other keys are that block's `fields`. Its value is `Rows`; errors are keyed as a Repeater's (`content.0.text`).
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Builder".
- */
-export interface Builder {
-  key: FieldKey;
-  component: "Builder";
-  props: FormProps & {
-    /**
-     * @minItems 1
-     */
-    blocks: [BuilderBlock, ...BuilderBlock[]];
-    minItems?: number;
-    maxItems?: number;
-  };
-}
-/**
- * One kind of a Builder's rows: `name` is the row's `type`.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "BuilderBlock".
- */
-export interface BuilderBlock {
-  name: string;
-  label: string;
-  /**
-   * @minItems 1
-   */
-  fields: [RowField, ...RowField[]];
 }
 /**
  * `filter`: the filter shown in this column's header. `edit`: the form field a cell changes, with the fields that depend on it (`depends_on`, `visible_when`, `sync_on`); shown to a user who may update the record and change that field.
@@ -1265,6 +1269,17 @@ export interface BadgeColumn {
 export interface BooleanColumn {
   key: FieldKey;
   component: "BooleanColumn";
+  props: ColumnProps;
+}
+/**
+ * Since 1.17: the record's image, from `GET …/records/{id}/files/{key}`; the value is the file's name, null without one.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ImageColumn".
+ */
+export interface ImageColumn {
+  key: FieldKey;
+  component: "ImageColumn";
   props: ColumnProps;
 }
 /**
