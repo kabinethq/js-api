@@ -76,6 +76,7 @@ export type FormField =
   | MorphToSelect
   | Toggle
   | CheckboxList
+  | KeyValueInput
   | Password
   | FileInput
   | FileUpload
@@ -444,6 +445,10 @@ export interface TextInput {
   props: FormProps & {
     minLength?: number;
     maxLength?: number;
+    /**
+     * Edited in a textarea of this many lines, its line breaks kept. Since 1.18.
+     */
+    rows?: number;
   };
 }
 /**
@@ -685,6 +690,26 @@ export interface CheckboxOption {
    * The heading it sits under; consecutive options of one group form it.
    */
   group?: string;
+}
+/**
+ * Pairs of a key and its text: the value is a JSON object of strings, in the order entered. Keys are distinct and not blank. Since 1.18.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "KeyValueInput".
+ */
+export interface KeyValueInput {
+  key: FieldKey;
+  component: "KeyValueInput";
+  props?: FormProps & {
+    /**
+     * The keys' heading, when not "Key".
+     */
+    key_label?: string;
+    /**
+     * The values' heading, when not "Value".
+     */
+    value_label?: string;
+  };
 }
 /**
  * A new password or another secret: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
