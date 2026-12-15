@@ -1,14 +1,14 @@
 // The protocol's types are generated from protocol/*.schema.json (`pnpm protocol` → ./protocol.ts); below are
 // the names the client uses for them and its own types.
 import type {
-  Abilities, Accepted, Action, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, DeletedEffect,
+  Abilities, Accepted, Action, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, DeletedEffect,
   Effect as ActionEffect, Entry, Errors, Failure, FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem,
   MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification, NotificationsConfig, Option, PageSchema, PusherRealtime, Record,
   ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup, Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
 } from './protocol.js'
 
 export type {
-  Abilities, Accepted, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, Entry, Errors, Failure,
+  Abilities, Accepted, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, Entry, Errors, Failure,
   FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem, MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification,
   NotificationsConfig, Option, PageSchema, PusherRealtime, Record, ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup,
   Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
@@ -142,10 +142,18 @@ export const fileUrl = (resource: string, id: Key, field: string, version?: stri
 
 /** Uploads one file for a field of record `id` (`null`: the create form's). XHR, not fetch: only it reports
  * upload progress. `progress` gets 0…1. Errors as `request`'s: 401 signs out, 422 is `Invalid` on `file`. */
-async function upload(resource: string, id: Key | null, field: string, file: File, progress: (done: number) => void) {
+const upload = (resource: string, id: Key | null, field: string, file: File, progress: (done: number) => void) =>
+  send<Upload>('uploads', resource, id, field, file, progress)
+
+/** Puts a picture into rich editor `field` of record `id` (`null`: the create form's), as `upload` does; the
+ * server keeps it at once and answers where anyone reaches it, for the text. */
+const attachPicture = (resource: string, id: Key | null, field: string, file: Blob, progress: (done: number) => void = () => {}) =>
+  send<Attachment>('attachments', resource, id, field, file, progress)
+
+async function send<T>(kind: string, resource: string, id: Key | null, field: string, file: Blob, progress: (done: number) => void) {
   if (xsrfToken() === undefined) await csrfCookie()
   const record = id === null ? '' : `/records/${encodeURIComponent(id)}`
-  const url = `${base(resource)}${record}/fields/${fieldPath(field)}/uploads`
+  const url = `${base(resource)}${record}/fields/${fieldPath(field)}/${kind}`
   const body = new FormData()
   body.append('file', file)
   const xhr = new XMLHttpRequest()
@@ -167,7 +175,7 @@ async function upload(resource: string, id: Key | null, field: string, file: Fil
   const json = xhr.responseText ? JSON.parse(xhr.responseText) : null
   if (xhr.status === 422) throw json as Invalid
   if (xhr.status < 200 || xhr.status >= 300) throw new Error(json?.message ?? `POST ${url}: ${xhr.status}`)
-  return json as Upload
+  return json as T
 }
 
 /** An action's body. A file can't go in JSON, so a form holding one goes as multipart, a part per field
@@ -233,6 +241,7 @@ export const api = {
   delete: (resource: string, id: Key, force = false) =>
     request<null>('DELETE', `${base(resource)}/records/${encodeURIComponent(id)}${force ? '?force=true' : ''}`).then(touch(resource)),
   upload,
+  attachPicture,
   restore: (resource: string, id: Key) =>
     request<Record>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/restore`).then(touch(resource)),
   /** A field's options from the server (`optionsUrl` in its schema): matching `search`, or the one with `value`,

@@ -501,6 +501,13 @@ export interface RichEditor {
      * The server keeps the HTML as given, unsanitized: the app's choice, for trusted authors. Never with `markup`. Since 1.4.
      */
     raw?: true;
+    /**
+     * The editor takes pictures: each is uploaded at once (`POST …/fields/{field}/attachments`, as `file`) and the text holds the URL it answers with (`Attachment`). Checked as an ImageUpload's: `accept`, `max_size` in bytes. The markup keeps `img` with `src`, `alt`, `width` and `height`. Since 1.18.
+     */
+    attachments?: {
+      accept: string[];
+      max_size: number;
+    };
   };
 }
 /**
@@ -539,6 +546,10 @@ export interface NumberInput {
   component: "NumberInput";
   props: FormProps & {
     min?: number;
+    /**
+     * Since 1.18.
+     */
+    max?: number;
   };
 }
 /**
@@ -1957,6 +1968,15 @@ export interface SearchHit {
 export interface Upload {
   upload: string;
   name: string;
+}
+/**
+ * `POST …/fields/{field}/attachments` (new record) or `POST …/records/{id}/fields/{field}/attachments`: a picture put into a rich editor with `attachments`, kept at once; `url` is where anyone reaches it. 422 on `file` when refused. Since 1.18.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Attachment".
+ */
+export interface Attachment {
+  url: string;
 }
 /**
  * `POST …/form/sync` (new record) or `POST …/records/{id}/form/sync`: the state of every field with `sync_on` the user sees, from the form's values. The same rules apply on save.
