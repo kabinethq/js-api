@@ -21,6 +21,10 @@ export type Effect = ActionEffect | DeletedEffect
 export type Realtime = PusherRealtime | CentrifugoRealtime
 
 export type Values = { [field: string]: unknown }
+/** A record's relation: a relation manager's list and the records made in it. */
+export type Via = { resource: string; record: Key; relation: string }
+export const viaQuery = (via: Via) =>
+  new URLSearchParams({ 'via[resource]': via.resource, 'via[record]': via.record, 'via[relation]': via.relation })
 /** The current values of the fields (or filters) an option list depends on. */
 export type Depends = { [field: string]: unknown }
 
@@ -218,8 +222,9 @@ export const api = {
   /** `page`: one of the resource's record pages (`pages.record`), instead of its view page. */
   view: (resource: string, id: Key, page?: string) =>
     request<Record>('GET', `${base(resource)}/records/${encodeURIComponent(id)}/view${page ? `?page=${encodeURIComponent(page)}` : ''}`),
-  create: (resource: string, values: Values) =>
-    request<Record>('POST', `${base(resource)}/records`, { values }).then(touch(resource)),
+  /** `via`: made in a relation manager, under that record; the server sets the relation's keys (a morph's too). */
+  create: (resource: string, values: Values, via?: Via) =>
+    request<Record>('POST', `${base(resource)}/records${via ? `?${viaQuery(via)}` : ''}`, { values }).then(touch(resource)),
   /** `version`: the record's as the form loaded it; another one since is a 409 (`Stale`). */
   update: (resource: string, id: Key, values: Values, version: string) =>
     request<Record>('PATCH', `${base(resource)}/records/${encodeURIComponent(id)}`, { values, version })
