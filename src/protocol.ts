@@ -261,7 +261,15 @@ export type MetricData = ValueData | ProgressData | PartitionData | TrendData;
  * via the `definition` "Block".
  */
 export type Block =
-  SectionBlock | GridBlock | TabsBlock | TableBlock | FormBlock | InfolistBlock | ActionsBlock | MetricBlock;
+  | SectionBlock
+  | GridBlock
+  | TabsBlock
+  | TableBlock
+  | FormBlock
+  | InfolistBlock
+  | ActionsBlock
+  | MetricBlock
+  | ComponentBlock;
 /**
  * How the create / edit form opens; the resource decides, not the user.
  *
@@ -1795,6 +1803,17 @@ export interface MetricBlock {
    * The `id` of a table block on the same page, of the metric's resource: the metric counts what that table's filters and search select.
    */
   table?: string;
+}
+/**
+ * Since 1.18. A frontend component the app or a plugin registers, by `vendor/Component`, given `props`; without it registered the panel shows nothing there. It talks to the page's own endpoints: `GET` and `POST /kabinet/pages/{page}/endpoints/{name}`.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ComponentBlock".
+ */
+export interface ComponentBlock {
+  type: "component";
+  component: string;
+  props?: {};
 }
 /**
  * `standalone` runs without records; actions of one `group` share a dropdown; `destructive` gets a red button.
