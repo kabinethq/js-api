@@ -77,6 +77,7 @@ export type FormField =
   | Toggle
   | CheckboxList
   | KeyValueInput
+  | ColorInput
   | Password
   | FileInput
   | FileUpload
@@ -227,7 +228,7 @@ export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | Bool
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Filter".
  */
-export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter | TextFilter;
+export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter | DateFilter | TextFilter;
 /**
  * A read-only value of the view page, visible by the same rules as its field or column.
  *
@@ -710,6 +711,17 @@ export interface KeyValueInput {
      */
     value_label?: string;
   };
+}
+/**
+ * A colour, `#rrggbb` in lower case, picked in the browser's own picker. Since 1.19.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ColorInput".
+ */
+export interface ColorInput {
+  key: FieldKey;
+  component: "ColorInput";
+  props?: FormProps;
 }
 /**
  * A new password or another secret: the record's value is always null, so the stored one never leaves the server; null or blank keeps it.
@@ -1411,6 +1423,22 @@ export interface DateRangeFilter {
      */
     time?: true;
     timezone?: TimeZone;
+  };
+}
+/**
+ * `filter[key]=YYYY-MM-DD`: one day, picked in a calendar. With `week` the day stands for its week, Monday to Sunday: the client sends that Monday, and the server takes any day as its week's Monday. Since 1.19.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateFilter".
+ */
+export interface DateFilter {
+  key: FieldKey;
+  component: "DateFilter";
+  props: FilterProps & {
+    /**
+     * The day picks its week; the value is the week's Monday.
+     */
+    week?: true;
   };
 }
 /**
