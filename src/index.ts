@@ -3,22 +3,25 @@
 import type {
   Abilities, Accepted, Action, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, DeletedEffect,
   Effect as ActionEffect, Entry, Errors, Failure, FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem,
-  MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification, NotificationsConfig, Option, PageSchema, PusherRealtime, Record,
+  MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification, NotificationsConfig, Option, OtherRealtime, PageSchema, PusherRealtime, Record,
   ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup, Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
 } from './protocol.js'
 
 export type {
   Abilities, Accepted, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, Entry, Errors, Failure,
   FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem, MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification,
-  NotificationsConfig, Option, PageSchema, PusherRealtime, Record, ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup,
+  NotificationsConfig, Option, OtherRealtime, PageSchema, PusherRealtime, Record, ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup,
   Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
 }
 export type PanelSchema = ResourceSchema
 export type ActionSchema = Action
 /** What the client does after an action; `deleted` comes only after a record action that removed its record. */
 export type Effect = ActionEffect | DeletedEffect
-/** Realtime as the bootstrap names it: `null` when the backend pushes nothing the protocol knows. */
-export type Realtime = PusherRealtime | CentrifugoRealtime
+/**
+ * Realtime as the bootstrap names it (`null` when the backend pushes nothing). `transport` is a name: the frontend
+ * uses the client registered under it, so a transport the protocol doesn't describe (Ably, Mercure…) is `OtherRealtime`.
+ */
+export type Realtime = PusherRealtime | CentrifugoRealtime | OtherRealtime
 
 export type Values = { [field: string]: unknown }
 /** A record's relation: a relation manager's list and the records made in it. */

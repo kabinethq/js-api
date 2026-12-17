@@ -1150,7 +1150,7 @@ export interface MenuGroup {
  */
 export interface NotificationsConfig {
   poll: number;
-  realtime: PusherRealtime | CentrifugoRealtime | null;
+  realtime: PusherRealtime | CentrifugoRealtime | OtherRealtime | null;
 }
 /**
  * A Pusher-protocol server (Reverb, Soketi, Pusher). `channel` is the user's private channel `private-kabinet.users.{id}`; `auth_endpoint` signs a subscription to it, or to another private channel the backend allows (since 1.20).
@@ -1186,6 +1186,22 @@ export interface CentrifugoRealtime {
    * Where the signed-in user gets the transport's authorization (same origin, session and CSRF).
    */
   auth_endpoint: string;
+}
+/**
+ * Any other transport (since 1.20): the frontend connects through the client registered under `transport`, and the other fields are that client's. A frontend with no such client only polls.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "OtherRealtime".
+ */
+export interface OtherRealtime {
+  transport: string;
+  channel: string;
+  event: string;
+  /**
+   * Where the signed-in user gets the transport's authorization (same origin, session and CSRF).
+   */
+  auth_endpoint: string;
+  [k: string]: unknown;
 }
 /**
  * The look the panel starts in: `light`, `dark`, or `system` (the device's). With `switcher`, the user may change it; their choice stays on their device. Without `theme`, the device's, no switcher. `name`: the visual theme the panel starts in, a frontend theme plugin's name such as `slate`; without it, the panel's default theme. With `picker`, the user may choose among the themes the frontend has; their choice stays on their device. Without `picker`, `name` is the only theme.
