@@ -314,16 +314,35 @@ export const api = {
 /** The bootstrap's `realtime` and the headers the backend's auth endpoint wants (protocol version, CSRF). */
 export type RealtimeConfig<T extends Realtime = Realtime> = T & { headers: { [name: string]: string } }
 
+/** What one subscription hears. */
+export interface RealtimeSubscriber {
+  /** Only this event, as the backend broadcasts it (Laravel: the event's `broadcastAs`); every event when absent. */
+  event?: string
+  message(data: unknown, event: string): void
+  /** Whether the subscription is up; whoever needs the data polls while it isn't. */
+  live?(live: boolean): void
+}
+
+/** One connection to the realtime server, shared by every subscription on the page. */
+export interface RealtimeConnection {
+  /**
+   * A private channel by the name the backend gives it (Laravel: `Broadcast::channel('orders')`, broadcast on
+   * `new PrivateChannel('orders')`). The transport adds its own prefix (`private-` for Pusher, `private:` for Ably) and
+   * gets the channel authorized at `auth_endpoint`. Returns what unsubscribes; the channel is left with its last
+   * subscriber.
+   */
+  subscribe(channel: string, subscriber: RealtimeSubscriber): () => void
+  disconnect(): void
+}
+
 /**
- * A client of one realtime protocol, registered by the app (the panel: `createKabinet({ realtime: [pusher()] })`).
- * `name` is the bootstrap's `transport` it serves. `connect` subscribes to the user's channel, calls `onEvent`
- * for each `config.event` there, tells `onLive` whether the subscription is up (the panel polls while it isn't),
- * and returns what disconnects it.
+ * A client of one realtime protocol, registered by the app (`createKabinet({ realtime: [pusher()] })`) or a runtime
+ * plugin. `name` is the bootstrap's `transport` it serves; `connect` opens the connection its subscriptions share.
  */
 export interface RealtimeTransport<T extends Realtime = Realtime> {
   name: T['transport']
   // A method, not a function property: a transport of one config type still fits the list of all of them.
-  connect(config: RealtimeConfig<T>, onEvent: () => void, onLive: (live: boolean) => void): () => void
+  connect(config: RealtimeConfig<T>): RealtimeConnection
 }
 
 // All of the protocol's types, e.g. `Protocol.Record` (a namespace: some names, like `Select`, are also components').

@@ -1153,7 +1153,7 @@ export interface NotificationsConfig {
   realtime: PusherRealtime | CentrifugoRealtime | null;
 }
 /**
- * A Pusher-protocol server (Reverb, Soketi, Pusher). `channel` is the user's private channel `private-kabinet.users.{id}`; `auth_endpoint` signs a subscription to it.
+ * A Pusher-protocol server (Reverb, Soketi, Pusher). `channel` is the user's private channel `private-kabinet.users.{id}`; `auth_endpoint` signs a subscription to it, or to another private channel the backend allows (since 1.20).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "PusherRealtime".
@@ -1172,7 +1172,7 @@ export interface PusherRealtime {
   auth_endpoint: string;
 }
 /**
- * A Centrifugo server. `url`: its WebSocket endpoint; `auth_endpoint` gives a connection token; `channel` is the user-limited channel `kabinet.users#{id}`, which Centrifugo lets only that user join.
+ * A Centrifugo server. `url`: its WebSocket endpoint; `auth_endpoint` gives a connection token, and with `{"channel": …}` in the body a token to join another channel (since 1.20); `channel` is the user-limited channel `kabinet.users#{id}`, which Centrifugo lets only that user join.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "CentrifugoRealtime".
