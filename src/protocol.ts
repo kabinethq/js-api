@@ -155,13 +155,13 @@ export type Day = string;
  */
 export type TimeZone = string;
 /**
- * A field of a Repeater's row: a plain value, without options from the server, files, rows of its own, or form rules (`visible_when`, `depends_on`, `sync_on`).
+ * A field of a Repeater's row: a plain value, without options from the server, files, rows of its own, or form rules (`visible_when`, `depends_on`, `sync_on`). A RichEditor since 1.23.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "RowField".
  */
 export type RowField = (
-  TextInput | MarkdownEditor | NumberInput | DatePicker | DateTimePicker | Select | Toggle | CustomField
+  TextInput | MarkdownEditor | RichEditor | NumberInput | DatePicker | DateTimePicker | Select | Toggle | CustomField
 ) &
   RowField1;
 /**
@@ -479,6 +479,10 @@ export interface TextInput {
   key: FieldKey;
   component: "TextInput";
   props: FormProps & {
+    /**
+     * Since 1.23: the editor shows how many characters the value has (with `maxLength`: of how many).
+     */
+    show_count?: true;
     minLength?: number;
     maxLength?: number;
     /**
@@ -522,6 +526,10 @@ export interface FormProps {
    */
   depends_on?: [string, ...string[]];
   /**
+   * Since 1.23: the tab of the form it shows on. Fields with a tab show in tabs, in the order their tabs first come; a field without one shows above the tabs. A save that fails switches to the first tab with an error and marks every tab that has one.
+   */
+  tab?: string;
+  /**
    * Record forms (33): fields whose change makes the client ask the server for this field's state (`…/form/sync`). Shown whole to whoever sees the field, even if it names a field hidden from them.
    *
    * @minItems 1
@@ -538,6 +546,10 @@ export interface MarkdownEditor {
   key: FieldKey;
   component: "MarkdownEditor";
   props: FormProps & {
+    /**
+     * Since 1.23: the editor shows how many characters the value has (with `maxLength`: of how many).
+     */
+    show_count?: true;
     maxLength?: number;
   };
 }
@@ -551,6 +563,10 @@ export interface RichEditor {
   key: FieldKey;
   component: "RichEditor";
   props: FormProps & {
+    /**
+     * Since 1.23: the editor shows how many characters the value has (with `maxLength`: of how many).
+     */
+    show_count?: true;
     maxLength?: number;
     markup?: Markup;
     /**
@@ -829,6 +845,10 @@ export interface FileUpload {
   component: "FileUpload";
   props: FormProps & {
     /**
+     * Since 1.23: the field also takes a file the panel's file picker (a plugin's) gives, saved as `{ url }`: the picked file's URL, which must be on the field's disk. Such a file is shared: the field never deletes it.
+     */
+    from_media?: true;
+    /**
      * @minItems 1
      */
     accept: [string, ...string[]];
@@ -848,6 +868,10 @@ export interface ImageUpload {
   key: FieldKey;
   component: "ImageUpload";
   props: FormProps & {
+    /**
+     * Since 1.23: the field also takes a file the panel's file picker (a plugin's) gives, saved as `{ url }`: the picked file's URL, which must be on the field's disk. Such a file is shared: the field never deletes it.
+     */
+    from_media?: true;
     /**
      * @minItems 1
      */
