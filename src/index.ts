@@ -263,9 +263,13 @@ export const api = {
   /** Where a record's many-to-many `relation` offers records to link (`api.options` reads it). */
   relationOptionsUrl: (resource: string, id: Key, relation: string) =>
     `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/options`,
-  /** Links records of resource `related` to the record in its many-to-many `relation`; one linked already stays so. */
-  attach: (resource: string, id: Key, relation: string, related: string, ids: Key[]) =>
-    request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/attach`, { ids }).then(touch(related)),
+  /** Links records of resource `related` to the record in its many-to-many `relation`; one linked already stays so.
+   * `values`: the new links' own, when the relation's links have fields (`relation.pivot`). */
+  attach: (resource: string, id: Key, relation: string, related: string, ids: Key[], values?: Values) =>
+    request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/attach`, values ? { ids, values } : { ids }).then(touch(related)),
+  /** Sets the values of the record's link to `linked` (of resource `related`), every field's of `relation.pivot`. */
+  updateLink: (resource: string, id: Key, relation: string, related: string, linked: Key, values: Values) =>
+    request<null>('PATCH', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/links/${encodeURIComponent(linked)}`, { values }).then(touch(related)),
   /** Unlinks them; the records themselves stay. */
   detach: (resource: string, id: Key, relation: string, related: string, ids: Key[]) =>
     request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/detach`, { ids }).then(touch(related)),

@@ -129,6 +129,25 @@ export type Expr =
       args: [Expr, ...Expr[]];
     };
 /**
+ * Since 1.21: a date field's first (`min_date`) or last (`max_date`) day, both included: a `Day`, `"today"`, or `{ "field": key }`, the day another field of the form holds (no limit while it holds none). Days are the user's as the picker shows them: a moment's in the field's `timezone`, else the panel's, else the user's own; so is today. The server rejects a value past it.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "DateLimit".
+ */
+export type DateLimit =
+  | Day
+  | "today"
+  | {
+      field: FieldKey;
+    };
+/**
+ * A day without a time: `YYYY-MM-DD`, shown as is, never shifted by a time zone.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Day".
+ */
+export type Day = string;
+/**
  * An IANA time zone (`Europe/Kyiv`, `UTC`) moments are shown and entered in: a field's `props.timezone`, else the bootstrap's (the panel's), else the user's own. The wire value stays a `Moment` in UTC.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -201,13 +220,6 @@ export type ButtonShow1 = "icon" | "label" | "both";
  * via the `definition` "Moment".
  */
 export type Moment = string;
-/**
- * A day without a time: `YYYY-MM-DD`, shown as is, never shifted by a time zone.
- *
- * This interface was referenced by `Protocol`'s JSON-Schema
- * via the `definition` "Day".
- */
-export type Day = string;
 /**
  * A 204 has no body.
  *
@@ -381,6 +393,7 @@ export interface RecordFields {
   display?: Display;
   urls?: Urls;
   links?: Links;
+  pivot?: Values1;
   /**
    * Since 1.17: this record's form, when its fields depend on the record: shown and edited by it instead of the resource's `form`. Written by the answers that carry the record's form values (show, create, update), and only for a resource with such fields.
    */
@@ -418,12 +431,27 @@ export interface Display {
   [k: string]: string;
 }
 /**
- * Since 1.10: a column's or entry's value as a link, by its key: an `http(s)`, `mailto:` or `tel:` address or one on this site (`/…`), in a new tab with `new_tab`. Absent when there is none.
+ * Since 1.10: a column's or entry's value as a link, by its key: an `http(s)`, `mailto:`, `tel:` or (since 1.21) `viber:` address or one on this site (`/…`), in a new tab with `new_tab`. Since 1.21 `links` are links shown after the value, each with its label, opened as `new_tab` says; `url` is then optional. Absent when there is none.
  */
 export interface Urls {
   [k: string]: {
-    url: string;
+    [k: string]: unknown;
+  } & {
+    url?: string;
     new_tab: boolean;
+    /**
+     * @minItems 1
+     */
+    links?: [
+      {
+        label: string;
+        url: string;
+      },
+      ...{
+        label: string;
+        url: string;
+      }[]
+    ];
   };
 }
 /**
@@ -435,6 +463,12 @@ export interface Links {
     record: string;
     opens: string;
   };
+}
+/**
+ * A record's field, column and entry values by key (`category.name` for a related record's, computed ones too).
+ */
+export interface Values1 {
+  [k: string]: FieldValue;
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -464,6 +498,13 @@ export interface FormProps {
    * A hint shown under the field. Since 1.4.
    */
   helper_text?: string;
+  /**
+   * Since 1.21: a "?" by the field that opens `title` with `html`, a whole HTML document shown apart from the panel (a sandbox that runs no script).
+   */
+  hint?: {
+    title: string;
+    html: string;
+  };
   required?: true;
   /**
    * The field takes the form's whole width, not the narrower column the others share (a rich text editor). Since 1.6.
@@ -575,7 +616,16 @@ export interface NumberInput {
 export interface DatePicker {
   key: FieldKey;
   component: "DatePicker";
-  props: FormProps;
+  props: FormProps & {
+    min_date?: DateLimit;
+    max_date?: DateLimit;
+    /**
+     * Since 1.21: the days of the week it takes no day on, 0 (Sunday) to 6 (Saturday), as JavaScript's `getDay`.
+     *
+     * @minItems 1
+     */
+    disabled_weekdays?: [number, ...number[]];
+  };
 }
 /**
  * A moment: the value is a `Moment` in UTC; the client shows and takes it in the field's `timezone`, else the panel's, else the user's own.
@@ -588,6 +638,14 @@ export interface DateTimePicker {
   component: "DateTimePicker";
   props: FormProps & {
     timezone?: TimeZone;
+    min_date?: DateLimit;
+    max_date?: DateLimit;
+    /**
+     * Since 1.21: the days of the week it takes no day on, 0 (Sunday) to 6 (Saturday), as JavaScript's `getDay`.
+     *
+     * @minItems 1
+     */
+    disabled_weekdays?: [number, ...number[]];
   };
 }
 /**
@@ -1787,6 +1845,12 @@ export interface TableBlock {
     name: string;
     kind: "has_many" | "many_to_many";
     foreign_key?: string;
+    /**
+     * Since 1.21: a `many_to_many` relation's link fields, the links' own values (a pivot table's columns), those this user sees. Asked when attaching (`LinkInput.values`), shown after the table's columns from each row's `pivot`, and edited per row (`PATCH …/relations/{relation}/links/{related}`, `LinkValuesInput`) by a user who may update the page record. Absent when the links have none.
+     *
+     * @minItems 1
+     */
+    pivot?: [FormField, ...FormField[]];
   };
   /**
    * Since 1.11. The table's columns this block shows, in this order; all of them when absent. A relation manager without it leaves out the columns that only name the page record (its foreign key, a morph's type and id).
@@ -2010,6 +2074,22 @@ export interface LinkInput {
    * @minItems 1
    */
   ids: [Key, ...Key[]];
+  values?: Values2;
+}
+/**
+ * A record's field, column and entry values by key (`category.name` for a related record's, computed ones too).
+ */
+export interface Values2 {
+  [k: string]: FieldValue;
+}
+/**
+ * Since 1.21. `PATCH /kabinet/resources/{r}/records/{id}/relations/{relation}/links/{related}`: the values of the record's link to `related` in a relation whose links have fields (`relation.pivot`), every field's, checked as an action form's values. `204`; errors are keyed by field; `404` when `related` isn't linked or the links have no fields.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "LinkValuesInput".
+ */
+export interface LinkValuesInput {
+  values: Values;
 }
 /**
  * `GET /kabinet/search?q`: up to 5 records per resource the user may list, found by that resource's own search; groups in menu order, empty ones left out.
