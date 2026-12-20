@@ -2071,6 +2071,12 @@ export interface ListPage {
     last_page: number;
   };
   summaries: Summaries;
+  /**
+   * Since 1.22. The server's words for active filters' chips, by filter key (a saved query's name for its key); a filter without them is worded by the client.
+   */
+  chips?: {
+    [k: string]: string;
+  };
 }
 /**
  * Per column, over the whole filtered list (not the page); `null` over no rows.
