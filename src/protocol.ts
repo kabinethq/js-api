@@ -28,12 +28,12 @@ export type RecordActionResult = RecordAfterAction | RecordGone;
  */
 export type RecordAfterAction = RecordFields & RecordAfterAction1;
 /**
- * A record's value: a Scalar, a CheckboxList's ticked values, a Repeater's Rows, or a MorphToSelect's type and key.
+ * A record's value: a Scalar, a CheckboxList's ticked values, a Repeater's Rows, a MorphToSelect's type and key, or a KeyValueInput's Pairs.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FieldValue".
  */
-export type FieldValue = Scalar | Ticked | Rows | Morphed;
+export type FieldValue = Scalar | Ticked | Rows | Morphed | Pairs;
 /**
  * A single value: records are flat, a relation's column comes as its own `relation.column` key.
  *
@@ -220,6 +220,20 @@ export type ButtonShow1 = "icon" | "label" | "both";
  * via the `definition` "Moment".
  */
 export type Moment = string;
+/**
+ * 1.23: a value a form sends: any FieldValue, or for a FileUpload the upload it made (`{ upload }`) or, with `from_media`, a file picked on its disk (`{ url }`).
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "InputValue".
+ */
+export type InputValue =
+  | FieldValue
+  | {
+      upload: string;
+    }
+  | {
+      url: string;
+    };
 /**
  * A 204 has no body.
  *
@@ -424,6 +438,15 @@ export interface Values {
 export interface Morphed {
   type: string;
   key: Key;
+}
+/**
+ * 1.23: a KeyValueInput's value: text by key. Empty when it has none.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "Pairs".
+ */
+export interface Pairs {
+  [k: string]: string;
 }
 /**
  * Text the server made for a column or entry (`display`), by its key: shown instead of the value. The value itself stays, for sorting, summaries and custom components. Absent when there is none.
@@ -2071,7 +2094,9 @@ export interface Row {
  * via the `definition` "RecordInput".
  */
 export interface RecordInput {
-  values: Values;
+  values: {
+    [k: string]: InputValue;
+  };
   version?: string;
 }
 /**
@@ -2286,9 +2311,11 @@ export interface ResourceSchema {
   infolist?: Entry[];
   pages: ResourcePages;
   /**
-   * 34: the resource is audited — `GET …/records/{id}/audit` gives a record's history. Written only when true.
+   * 1.23: what plugins add (`extendSchema`), by key, apart from the panel's own keys; written only when there is any. `audit: true` (34): the resource is audited — `GET …/records/{id}/audit` gives a record's history.
    */
-  audit?: true;
+  extensions?: {
+    audit?: true;
+  };
   open: Open;
 }
 /**

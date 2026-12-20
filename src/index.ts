@@ -181,12 +181,14 @@ async function send<T>(kind: string, resource: string, id: Key | null, field: st
 }
 
 /** An action's body. A file can't go in JSON, so a form holding one goes as multipart, a part per field
- * (README §3: the import's file is the part `file`); an empty field is left out, as an absent one. */
+ * (README §3: the import's file is the part `file`); an empty field is left out, as an absent one. A list or an
+ * object (key-value pairs, rows, ticked options) goes as JSON text, which the server reads back. */
 function actionBody(values: Values, rest: { query?: string }) {
   if (!Object.values(values).some((value) => value instanceof File)) return { values, ...rest }
   const body = new FormData()
   for (const [key, value] of Object.entries<unknown>({ ...values, ...rest })) {
     if (value instanceof File) body.append(key, value)
+    else if (typeof value === 'object' && value !== null) body.append(key, JSON.stringify(value))
     else if (value != null) body.append(key, String(value))
   }
   return body
