@@ -9,7 +9,7 @@
  */
 export type Effect = MessageEffect | OpenEffect | DownloadEffect | EventEffect | ModalEffect | UrlEffect;
 /**
- * A record key: an opaque string (an integer, a UUID…); only the backend knows what it means.
+ * A record key: an opaque string (an integer, a UUID…); only the backend knows what it means. It travels in URL paths, so it holds no `/` and isn't `create`.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Key".
@@ -221,7 +221,7 @@ export type ButtonShow1 = "icon" | "label" | "both";
  */
 export type Moment = string;
 /**
- * 1.23: a value a form sends: any FieldValue, or for a FileUpload the upload it made (`{ upload }`) or, with `from_media`, a file picked on its disk (`{ url }`).
+ * 1.23: a value a form or an action sends: any FieldValue, or for a FileUpload or a FileInput the upload it made (`{ upload }`, `POST /kabinet/uploads`) or, for a FileUpload with `from_media`, a file picked on its disk (`{ url }`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "InputValue".
@@ -597,7 +597,7 @@ export interface RichEditor {
      */
     raw?: true;
     /**
-     * The editor takes pictures: each is uploaded at once (`POST …/fields/{field}/attachments`, as `file`) and the text holds the URL it answers with (`Attachment`). Checked as an ImageUpload's: `accept`, `max_size` in bytes. The markup keeps `img` with `src`, `alt`, `width` and `height`. Since 1.18.
+     * The editor takes pictures: each is uploaded at once (`POST /kabinet/uploads`, as for a FileUpload; before 1.23 `POST …/fields/{field}/attachments`) and the text holds the URL it answers with (`Attachment`). Checked as an ImageUpload's: `accept`, `max_size` in bytes. The markup keeps `img` with `src`, `alt`, `width` and `height`. Since 1.18.
      */
     attachments?: {
       accept: string[];
@@ -842,7 +842,7 @@ export interface Password {
   };
 }
 /**
- * Sent as a multipart part named after the field.
+ * An action's file: uploaded first (`POST /kabinet/uploads` with `resource` or `page`, `action` and `field`), then sent as `{ upload }`; the handler gets its path. Since 1.23; before, a multipart part named after the field.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FileInput".
@@ -858,7 +858,7 @@ export interface FileInput {
   };
 }
 /**
- * A record's file: uploaded first (`POST …/fields/{field}/uploads`), then saved as `{ upload }`; `null` removes it. The record's value is the file name.
+ * A record's file: uploaded first (`POST /kabinet/uploads` with `resource`, `record` for an existing one, and `field`), then saved as `{ upload }`; `null` removes it. The record's value is the file name.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "FileUpload".
@@ -2221,7 +2221,7 @@ export interface SearchHit {
   subtitle?: string;
 }
 /**
- * `POST …/fields/{field}/uploads` (new record) or `POST …/records/{id}/fields/{field}/uploads`: a file waiting to be saved into that field as `{ upload }`.
+ * Since 1.23, `POST /kabinet/uploads`, multipart: `file` and what it is for: `resource` and `field` (a form's FileUpload; `record` too for an existing record), `resource`, `action` and `field` (a resource action's FileInput) or `page`, `action` and `field` (a page action's). Checked as the save or run would be (who may create, update or run it; the field's `accept` and size: 422 on `file`). The upload is bound to that user and intent: another form or action, or another user, can't take it. It waits for that save or run as `{ upload }`, a day at most. A RichEditor's field answers `Attachment` instead.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Upload".
@@ -2231,7 +2231,7 @@ export interface Upload {
   name: string;
 }
 /**
- * `POST …/fields/{field}/attachments` (new record) or `POST …/records/{id}/fields/{field}/attachments`: a picture put into a rich editor with `attachments`, kept at once; `url` is where anyone reaches it. 422 on `file` when refused. Since 1.18.
+ * `POST /kabinet/uploads` for a rich editor with `attachments` (before 1.23 `POST …/fields/{field}/attachments`): a picture, kept at once; `url` is where anyone reaches it. 422 on `file` when refused. Since 1.18.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Attachment".

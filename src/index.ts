@@ -142,21 +142,27 @@ const fieldPath = (field: string) => field.split('/').map(encodeURIComponent).jo
 export const fileUrl = (resource: string, id: Key, field: string, version?: string) =>
   `${base(resource)}/records/${encodeURIComponent(id)}/files/${fieldPath(field)}${version ? `?v=${encodeURIComponent(version)}` : ''}`
 
-/** Uploads one file for a field of record `id` (`null`: the create form's). XHR, not fetch: only it reports
- * upload progress. `progress` gets 0…1. Errors as `request`'s: 401 signs out, 422 is `Invalid` on `file`. */
-const upload = (resource: string, id: Key | null, field: string, file: File, progress: (done: number) => void) =>
-  send<Upload>('uploads', resource, id, field, file, progress)
+/**
+ * What a file is for (`POST /kabinet/uploads`, protocol 1.23): `field` of a resource's form (`record` for an
+ * existing record, none for the create form), or of an action's form (`action`, of a `resource` or a `page`).
+ * The server checks it as the save or run would, and only that save or run takes the upload.
+ */
+export type UploadIntent = { field: string; resource?: string; page?: string; record?: Key; action?: string }
 
-/** Puts a picture into rich editor `field` of record `id` (`null`: the create form's), as `upload` does; the
- * server keeps it at once and answers where anyone reaches it, for the text. */
-const attachPicture = (resource: string, id: Key | null, field: string, file: Blob, progress: (done: number) => void = () => {}) =>
-  send<Attachment>('attachments', resource, id, field, file, progress)
+/** Uploads one file for `intent`: a FileUpload saves it, a FileInput sends it, as `{ upload }`. XHR, not fetch:
+ * only it reports upload progress. `progress` gets 0…1. Errors as `request`'s: 401 signs out, 422 is `Invalid` on `file`. */
+const upload = (intent: UploadIntent, file: File, progress: (done: number) => void) => send<Upload>(intent, file, progress)
 
-async function send<T>(kind: string, resource: string, id: Key | null, field: string, file: Blob, progress: (done: number) => void) {
+/** Puts a picture into a rich editor (`intent` as a FileUpload's), as `upload` does; the server keeps it at once
+ * and answers where anyone reaches it, for the text. */
+const attachPicture = (intent: UploadIntent, file: Blob, progress: (done: number) => void = () => {}) =>
+  send<Attachment>(intent, file, progress)
+
+async function send<T>(intent: UploadIntent, file: Blob, progress: (done: number) => void) {
   if (xsrfToken() === undefined) await csrfCookie()
-  const record = id === null ? '' : `/records/${encodeURIComponent(id)}`
-  const url = `${base(resource)}${record}/fields/${fieldPath(field)}/${kind}`
+  const url = `${prefix}/uploads`
   const body = new FormData()
+  for (const [part, value] of Object.entries(intent)) if (value !== undefined) body.append(part, value)
   body.append('file', file)
   const xhr = new XMLHttpRequest()
   await new Promise<void>((resolve, reject) => {
@@ -178,20 +184,6 @@ async function send<T>(kind: string, resource: string, id: Key | null, field: st
   if (xhr.status === 422) throw json as Invalid
   if (xhr.status < 200 || xhr.status >= 300) throw new Error(json?.message ?? `POST ${url}: ${xhr.status}`)
   return json as T
-}
-
-/** An action's body. A file can't go in JSON, so a form holding one goes as multipart, a part per field
- * (README §3: the import's file is the part `file`); an empty field is left out, as an absent one. A list or an
- * object (key-value pairs, rows, ticked options) goes as JSON text, which the server reads back. */
-function actionBody(values: Values, rest: { query?: string }) {
-  if (!Object.values(values).some((value) => value instanceof File)) return { values, ...rest }
-  const body = new FormData()
-  for (const [key, value] of Object.entries<unknown>({ ...values, ...rest })) {
-    if (value instanceof File) body.append(key, value)
-    else if (typeof value === 'object' && value !== null) body.append(key, JSON.stringify(value))
-    else if (value != null) body.append(key, String(value))
-  }
-  return body
 }
 
 const touch = (resource: string) => <T>(answer: T): T => {
@@ -292,10 +284,10 @@ export const api = {
    * (filters, sort, search), for an action that works on what the table shows, such as export. A queued action
    * answers with its run. */
   standaloneAction: (resource: string, action: string, values: Values, query?: string) =>
-    request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, actionBody(values, { query })).then(touch(resource)),
+    request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, { values, query }).then(touch(resource)),
   /** Runs a custom page's action (protocol 1.12): no records, it answers what to do next, if anything. */
   pageAction: (page: string, action: string, values: Values) =>
-    request<{ effect?: Effect }>('POST', `${prefix}/pages/${encodeURIComponent(page)}/actions/${action}`, actionBody(values, {})),
+    request<{ effect?: Effect }>('POST', `${prefix}/pages/${encodeURIComponent(page)}/actions/${action}`, { values }),
   /** A queued run changed records after its request answered: tell the resource's tables and forms. */
   touch: (resource: string) => touch(resource)(undefined),
   /** `filters`: a table's `filter[…]` and `search` params, for a metric linked to it. */
