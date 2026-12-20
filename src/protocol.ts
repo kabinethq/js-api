@@ -1050,6 +1050,18 @@ export interface Run {
   };
 }
 /**
+ * Since 1.22. `GET /kabinet/resources/{r}/records/{id}/actions/{action}`: the form of a record action with `for_record`, for that record, checked as running it is (`403` when the user may not run it on the record, `404` when it isn't found or the action isn't a record action). No `form`: the action has no fields for this record.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "ActionForm".
+ */
+export interface ActionForm {
+  /**
+   * @minItems 1
+   */
+  form?: [FormField, ...FormField[]];
+}
+/**
  * The signed-in user (`GET /kabinet/me`, `POST /kabinet/login`).
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
@@ -1965,6 +1977,10 @@ export interface Action {
    */
   icon?: string;
   queued?: true;
+  /**
+   * Since 1.22. A record action whose form depends on the record: before opening it the client reads the record's form (`GET /kabinet/resources/{r}/records/{id}/actions/{action}`, `ActionForm`), which replaces `form`. `form` is the fields every record has, if any.
+   */
+  for_record?: true;
   /**
    * @minItems 1
    */

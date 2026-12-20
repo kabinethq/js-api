@@ -1,7 +1,7 @@
 // The protocol's types are generated from protocol/*.schema.json (`pnpm protocol` → ./protocol.ts); below are
 // the names the client uses for them and its own types.
 import type {
-  Abilities, Accepted, Action, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, DeletedEffect,
+  Abilities, Accepted, Action, ActionForm, Attachment, AuditEvent, Block, Bootstrap, BulkResult, CentrifugoRealtime, CheckboxOption, DeletedEffect,
   Effect as ActionEffect, Entry, Errors, Failure, FieldState, FormMode, Invalid, Key, ListPage, Me, MenuEntry, MenuGroup, MenuItem,
   MenuPageLink, MenuResourceLink, MenuUrlLink, MetricBlock, MetricData, Notification, NotificationsConfig, Option, OtherRealtime, PageSchema, PusherRealtime, Record,
   ResourceAbilities, ResourceSchema, Run, RunStatus, SearchGroup, Summaries, TableBlock, TableSchema, Theme, TrashedAbilities,
@@ -273,6 +273,9 @@ export const api = {
   /** Unlinks them; the records themselves stay. */
   detach: (resource: string, id: Key, relation: string, related: string, ids: Key[]) =>
     request<null>('POST', `${base(resource)}/records/${encodeURIComponent(id)}/relations/${relation}/detach`, { ids }).then(touch(related)),
+  /** A `for_record` action's form for the record, which replaces the action's `form`; none when it has no fields for it. */
+  recordActionForm: (resource: string, id: Key, action: string) =>
+    request<ActionForm>('GET', `${base(resource)}/records/${encodeURIComponent(id)}/actions/${action}`).then((answer) => answer.form),
   /** Runs a record action on the record at its `version`; resolves to what to do next, if anything. The answer is
    * the changed record (with `effect`), or `{ effect: deleted }` when the action removed it. */
   recordAction: (resource: string, record: Record, action: string, values: Values) =>
