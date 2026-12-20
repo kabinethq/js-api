@@ -285,10 +285,10 @@ export const api = {
    * answers with its run. */
   standaloneAction: (resource: string, action: string, values: Values, query?: string) =>
     request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, { values, query }).then(touch(resource)),
-  /** Runs a form action (`fills`, protocol 1.23) on the form's unsaved `values`. No `touch`: nothing is saved, and
+  /** Runs a form action (`fills`, protocol 1.23) on the form's unsaved `values`; `record`: the record an edit form edits. No `touch`: nothing is saved, and
    * rereading the resource would remount the form and drop what was typed. */
-  formAction: (resource: string, action: string, values: Values) =>
-    request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, { values }),
+  formAction: (resource: string, action: string, values: Values, record?: Key) =>
+    request<{ effect?: Effect } | Accepted>('POST', `${base(resource)}/actions/${action}`, { values, record }),
   /** Runs a custom page's action (protocol 1.12): no records, it answers what to do next, if anything. */
   pageAction: (page: string, action: string, values: Values) =>
     request<{ effect?: Effect }>('POST', `${prefix}/pages/${encodeURIComponent(page)}/actions/${action}`, { values }),

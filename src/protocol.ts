@@ -2058,7 +2058,7 @@ export interface Action {
   icon?: string;
   queued?: true;
   /**
-   * Since 1.23. A standalone action shown in the record form (new or edited), not the table: the client sends the form's unsaved values as `values` and puts the answer's `fill` effect, or a queued run's `values` once completed, into the form.
+   * Since 1.23. A standalone action shown in the record form (new or edited), not the table: the client sends the form's unsaved values as `values`, and in an edit form the record's id as `record` (found in the user's scope, live, allowed `update`: else 404 / 403), and puts the answer's `fill` effect, or a queued run's `values` once completed, into the form.
    */
   fills?: true;
   /**
