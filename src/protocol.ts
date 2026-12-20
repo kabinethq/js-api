@@ -1320,6 +1320,10 @@ export interface Invalid {
  */
 export interface Message {
   message: string;
+  /**
+   * A reason the client acts on, whatever language `message` is in (since 1.23): `stale`, a 409 for a command whose `version` is no longer the record's.
+   */
+  code?: "stale";
 }
 /**
  * 426: the client sent an `X-Kabinet-Protocol` of another major version, or not `<major>.<minor>`. `protocol`: the version the server speaks.

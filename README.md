@@ -29,8 +29,8 @@ const totals = await api.request<{ sum: number }>('GET', '/pages/reports/totals'
 ```
 
 - `api`: every request of the protocol, plus `api.request(method, path)` for any path under the base. Each
-  sends `X-Kabinet-Protocol` and, on writes, the CSRF token. A 401 throws `Unauthenticated`, a 409 for a stale
-  `version` throws `Stale`, a 422 throws the `Protocol.Invalid` body, a 426 throws `Outdated`.
+  sends `X-Kabinet-Protocol` and, on writes, the CSRF token. A 401 throws `Unauthenticated`, a 409 to a write
+  that sent a `version` the record no longer has throws `Stale` (the server's `code: 'stale'`, whatever its language), a 422 throws the `Protocol.Invalid` body, a 426 throws `Outdated`.
 - `on(event, listener)`: the client's state changes; returns a function that stops listening.
 - `Protocol`: the protocol's types, generated from [`@kabinet/protocol`](https://www.npmjs.com/package/@kabinet/protocol).
   The most used (`Record`, `Key`, `Bootstrap`, `ResourceSchema`…) are also exported on their own.

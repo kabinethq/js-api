@@ -76,10 +76,9 @@ function checkProtocol(status: number) {
   throw new Outdated('The panel was updated.')
 }
 
-/** A write carried a `version` that is no longer the record's: someone else changed it meanwhile (29).
- * Told apart from the other 409s (a deleted record, one in use) by its message, which the protocol fixes. */
+/** A write carried a `version` that is no longer the record's: someone else changed it meanwhile (29); the server
+ * says so with `code: 'stale'` (1.23), so the message may be in any language. */
 export class Stale extends Error {}
-const STALE = 'This record was changed by someone else.'
 
 /** The session ended or never began. The `user` event (`null`) has already gone out when this is thrown. */
 export class Unauthenticated extends Error {}
@@ -126,7 +125,7 @@ async function request<T>(method: string, url: string, body?: unknown, signal?: 
   const text = await response.text()
   const json = text ? JSON.parse(text) : null
   if (response.status === 422) throw json as Invalid
-  if (response.status === 409 && json?.message === STALE) throw new Stale(STALE)
+  if (json?.code === 'stale') throw new Stale(json.message)
   if (!response.ok) throw new Error(json?.message ?? `${method} ${url}: ${response.status}`)
   return json as T
 }
