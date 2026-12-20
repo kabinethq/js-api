@@ -240,7 +240,8 @@ export type Column = TextColumn | NumberColumn | DateColumn | BadgeColumn | Bool
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Filter".
  */
-export type Filter = BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter | DateFilter | TextFilter;
+export type Filter =
+  BooleanFilter | SelectFilter | RangeFilter | DateRangeFilter | DateFilter | TextFilter | CustomFilter;
 /**
  * A read-only value of the view page, visible by the same rules as its field or column.
  *
@@ -1543,6 +1544,17 @@ export interface TextFilter {
   key: FieldKey;
   component: "TextFilter";
   props: FilterProps;
+}
+/**
+ * Since 1.22. A filter edited by a component of the app's frontend, named `vendor/Component`: `filter[key]=text`, one string the component sets. A client without it shows a text box.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "CustomFilter".
+ */
+export interface CustomFilter {
+  key: FieldKey;
+  component: string;
+  props?: FilterProps;
 }
 /**
  * This interface was referenced by `Protocol`'s JSON-Schema
