@@ -2,12 +2,12 @@
 /* eslint-disable */
 
 /**
- * What the client does after an action: say something, open a record, download a file, tell custom components, show a component in a dialog, go to a URL, or leave a record that is gone.
+ * What the client does after an action: say something, open a record, download a file, tell custom components, show a component in a dialog, go to a URL, fill the record form that ran it, or leave a record that is gone.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Effect".
  */
-export type Effect = MessageEffect | OpenEffect | DownloadEffect | EventEffect | ModalEffect | UrlEffect;
+export type Effect = MessageEffect | OpenEffect | DownloadEffect | EventEffect | ModalEffect | UrlEffect | FillEffect;
 /**
  * A record key: an opaque string (an integer, a UUID…); only the backend knows what it means. It travels in URL paths, so it holds no `/` and isn't `create`.
  *
@@ -391,6 +391,16 @@ export interface UrlEffect {
   type: "url";
   url: string;
   new_tab?: true;
+}
+/**
+ * Since 1.23: the answer of a form action (`fills`): the client puts `values` into the record form that ran it, saving nothing.
+ *
+ * This interface was referenced by `Protocol`'s JSON-Schema
+ * via the `definition` "FillEffect".
+ */
+export interface FillEffect {
+  type: "fill";
+  values: {};
 }
 /**
  * What every record has: its key, its field values, `version`, `can`, and, when soft-deleted, `trashed`; `title` when the resource has a title attribute; a list row and the view page also `display` when the server formats a value.
@@ -1085,7 +1095,7 @@ export interface Accepted {
   status: "queued";
 }
 /**
- * A queued action's run: its bulk report so far. `file`: what it produced (an export), once completed.
+ * A queued action's run: its bulk report so far. `file`: what it produced (an export), once completed. `values`: a form action's values for the form (since 1.23), once completed.
  *
  * This interface was referenced by `Protocol`'s JSON-Schema
  * via the `definition` "Run".
@@ -1102,6 +1112,7 @@ export interface Run {
     name: string;
     url: string;
   };
+  values?: {};
 }
 /**
  * Since 1.22. `GET /kabinet/resources/{r}/records/{id}/actions/{action}`: the form of a record action with `for_record`, for that record, checked as running it is (`403` when the user may not run it on the record, `404` when it isn't found or the action isn't a record action). No `form`: the action has no fields for this record.
@@ -2046,6 +2057,10 @@ export interface Action {
    */
   icon?: string;
   queued?: true;
+  /**
+   * Since 1.23. A standalone action shown in the record form (new or edited), not the table: the client sends the form's unsaved values as `values` and puts the answer's `fill` effect, or a queued run's `values` once completed, into the form.
+   */
+  fills?: true;
   /**
    * Since 1.22. A record action whose form depends on the record: before opening it the client reads the record's form (`GET /kabinet/resources/{r}/records/{id}/actions/{action}`, `ActionForm`), which replaces `form`. `form` is the fields every record has, if any.
    */
