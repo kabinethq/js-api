@@ -938,6 +938,12 @@ export interface Abilities {
    * The record actions (`target: record`) this user may run on this record now, by name. Written when the resource has record actions; the client hides the others, and running one not listed is refused (403).
    */
   actions?: string[];
+  /**
+   * Since 1.22. Labels of record actions in `actions` that word themselves by this record, by name, such as `Resume` for a paused letter's `send`: the client shows them instead of the action's `label`.
+   */
+  labels?: {
+    [k: string]: string;
+  };
 }
 /**
  * A deleted record changes only by being restored or deleted for good.
